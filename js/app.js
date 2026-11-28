@@ -7,7 +7,7 @@
 
 import { runIntro } from './intro.js';
 import { homeHTML, projectHTML, cvHTML, panelHTML, bySlug, esc } from './pages.js';
-import { floors, fashion } from './data.js';
+import { floors, fashion, site } from './data.js';
 import { landingShow, watchFloors, stopWatching, buildAll, carAnchor, mountLift, goToThing } from './director.js';
 import { me, show, hop, say, tween, setRoller, interrupt, reduced, SCALE, ease } from './stage.js';
 import { setOutfit, outfit, compose, onOutfit } from './sprite.js';
@@ -107,6 +107,9 @@ function mountHome(root) {
   // the shoots open in a lightbox
   root.querySelectorAll('[data-prod]').forEach((b) => b.addEventListener('click', () => openShoot(b.dataset.prod)));
 
+  // the roof sign is a marquee: "Now showing" flips through what I do
+  offs.push(mountMarquee(root.querySelector('.sign__flip')));
+
   // day and night
   offs.push(mountDial(root.querySelector('.dial')));
 
@@ -124,7 +127,10 @@ function setPanel(id) {
 let lb = null;
 let shoot = null; // the open shoot: { go, step, at, opener, off }
 function openShoot(slug) {
-  const x = fashion.productions.find((p) => p.slug === slug);
+  const o = fashion.outfits;
+  const x = slug === 'off-duty' && o && o.looks.length
+    ? { slug, title: o.title, org: 'My own outfits', roles: ['Stylist', 'Model'], desc: o.note, photos: o.looks.map((l) => l.photo), captions: o.looks.map((l) => l.caption || ''), own: true }
+    : fashion.productions.find((p) => p.slug === slug);
   if (!x) return;
   if (!lb) {
     lb = document.createElement('div');
@@ -159,9 +165,10 @@ function openShoot(slug) {
     </div>
     <div class="lb__text"><small>${esc(x.org)}</small><h3 style="--L:${Math.max(...x.title.split(' ').map((w) => w.length))}">${esc(x.title)}</h3>
       <p class="lb__count" aria-live="polite"><b>01</b> / ${two(n)}</p>
+      ${x.captions ? '<p class="lb__cap"></p>' : ''}
       <p>${esc(x.desc)}</p>
       <div class="lb__roles">${x.roles.map((r) => `<span>${esc(r)}</span>`).join('')}</div>
-      <p style="margin-top:18px;font-size:14px">Wardrobe sourced and styled by me.${fashion.url ? ` <a href="${esc(fashion.url)}" target="_blank" rel="noopener">The full styling portfolio</a>.` : ''}</p>
+      ${x.own ? '' : `<p style="margin-top:18px;font-size:14px">Wardrobe sourced and styled by me.${fashion.url ? ` <a href="${esc(fashion.url)}" target="_blank" rel="noopener">The full styling portfolio</a>.` : ''}</p>`}
       <p class="lb__hint">Scroll, swipe or use the arrow keys. Pick any frame on the strip.</p></div>
     <button class="key lb__close" type="button" data-close>Close</button>`;
 
@@ -170,6 +177,7 @@ function openShoot(slug) {
   const imgs = [...track.querySelectorAll('img')];
   const thumbs = [...strip.querySelectorAll('.lb__thumb')];
   const count = lb.querySelector('.lb__count b');
+  const cap = lb.querySelector('.lb__cap');
   const [prev, next] = lb.querySelectorAll('.lb__nav');
   let at = -1;
 
@@ -179,6 +187,7 @@ function openShoot(slug) {
     if (at >= 0) thumbs[at].setAttribute('aria-current', 'false');
     at = i;
     count.textContent = two(i + 1);
+    if (cap) cap.textContent = x.captions[i];
     prev.disabled = i === 0;
     next.disabled = i === n - 1;
     const t = thumbs[i];
@@ -260,6 +269,29 @@ function closeShoot() {
   lb.classList.remove('is-open');
   document.documentElement.style.overflow = '';
   if (back && back.isConnected) back.focus({ preventScroll: true });
+}
+
+function mountMarquee(el) {
+  if (!el) return () => {};
+  const list = site.billing;
+  if (reduced) { el.textContent = list.slice(0, 3).join(' + '); return () => {}; }
+  let i = 0;
+  const flip = () => {
+    if (document.hidden) return;
+    i = (i + 1) % list.length;
+    // a split flap: the word folds shut in three steps, changes, and opens again
+    const shut = el.animate([{ transform: 'scaleY(1)' }, { transform: 'scaleY(0)' }], { duration: 150, easing: 'steps(3, end)', fill: 'forwards' });
+    shut.finished
+      .then(() => {
+        el.textContent = list[i];
+        const open = el.animate([{ transform: 'scaleY(0)' }, { transform: 'scaleY(1)' }], { duration: 150, easing: 'steps(3, end)' });
+        shut.cancel(); // let go of the folded state, or the word stays hidden
+        return open.finished;
+      })
+      .catch(() => {});
+  };
+  const t = setInterval(flip, 2600);
+  return () => clearInterval(t);
 }
 
 function mountDial(dial) {

@@ -6,12 +6,15 @@
 
 export const site = {
   name: ['Safowan', 'Mostaque'],
-  role: 'Developer',
+  role: 'Developer, stylist and creative director',
+  // the roof sign is a marquee: "Now showing" flips through these
+  billing: ['Developer', 'Stylist', 'Creative director', 'Game maker', 'Editorial model', 'Dragon wrangler'],
   pitch:
-    'I build websites that take real orders, Roblox games with tens of thousands of lines of Luau behind them, ' +
-    'and study tools with a pair of cats in them. Also a stylist.',
+    'I build the world, then I dress it. On the code side: a shop that writes your name in real stars, ' +
+    'Roblox games full of sea monsters and a seafood kitchen, and study tools where two cats explain your flashcards. ' +
+    "On the clothes side: thirteen productions as stylist and creative director, from MUSE's cultural editions to the VCFS runway.",
   where: 'Toronto / Kingston',
-  now: 'Right now: building Tides of Qingdao, a diving and cooking game on Roblox.',
+  now: 'Right now: building Tides of Qingdao on Roblox. Spear fish by day, cook the catch by night.',
   email: 'safowan123@gmail.com',
   links: [
     { label: 'LinkedIn', href: 'https://linkedin.com/in/safowanmostaque' },
@@ -577,6 +580,14 @@ export const fashion = {
   ],
   more: ['Garden Club, MUSE Magazine', 'In Exile runway, Project Red', 'Second Skin, QFIN', 'A New Dawn, VCFS', 'Rearview, VCFS'],
   stats: [['13', 'productions'], ['5', 'organisations'], ['100%', 'wardrobe sourced by me']],
+  // my own outfits, styled on me. Photos go in media/fashion/outfits (and a small copy in
+  // media/fashion/thumbs/outfits); the wardrobe only appears once there is a look in it.
+  // { photo: 'outfits/look-1.jpg', caption: 'What it is, in a line' }
+  outfits: {
+    title: 'Off duty',
+    note: 'What I actually wear. Styled by me, on me.',
+    looks: [],
+  },
 };
 
 // Every skill points at where it was used.

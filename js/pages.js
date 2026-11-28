@@ -25,6 +25,22 @@ const ICONS = {
 };
 const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="square" aria-hidden="true">${ICONS[n] || ICONS.term}</svg>`;
 
+// ---------------------------------------------------------------- my own outfits
+// a wardrobe with its doors open and a few looks hanging on the rail; opens the full set
+function closet() {
+  const o = fashion.outfits;
+  if (!o || !o.looks.length) return '';
+  const rows = o.looks.slice(0, 5);
+  return `
+    <button class="closet" type="button" data-prod="off-duty" ${W}>
+      <span class="closet__box">
+        <span class="closet__rod" aria-hidden="true"></span>
+        <span class="closet__looks">${rows.map((l, i) => `<span class="closet__look" style="--r:${[-3, 2, -1, 3, -2][i]}deg"><img src="media/fashion/thumbs/${esc(l.photo)}" alt="" loading="lazy"></span>`).join('')}</span>
+      </span>
+      <span class="frame__plate"><b>${esc(o.title)}</b><span>My own outfits, ${o.looks.length} ${o.looks.length === 1 ? 'look' : 'looks'}</span></span>
+    </button>`;
+}
+
 // ---------------------------------------------------------------- the roof
 function roof() {
   const [first, last] = site.name;
@@ -34,7 +50,7 @@ function roof() {
       <div class="sign__board">
         <span class="sign__bulbs" aria-hidden="true"></span>
         <h1 class="sign__name" id="name"><span>${esc(first)}</span><span>${esc(last)}</span></h1>
-        <p class="sign__role">${esc(site.role)} &nbsp;+&nbsp; stylist &nbsp;+&nbsp; ${esc(site.where)}</p>
+        <p class="sign__role" aria-label="${esc(site.billing.join(', '))}"><span class="sign__now" aria-hidden="true">Now showing</span> <span class="sign__flip" aria-hidden="true">${esc(site.billing[0])}</span></p>
       </div>
       <div class="sign__legs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     </div>
@@ -128,6 +144,7 @@ const ROOMS = {
         <span class="frame__plate"><b>${esc(x.title)}</b><span>${esc(x.org)}</span></span>
       </button>`).join('')}
     </div>
+    ${closet()}
     <div class="rail" ${W}>
       <div class="atelier__stats">${fashion.stats.map(([n, t]) => `<span><b>${esc(n)}</b>${esc(t)}</span>`).join('')}</div>
       <div class="callsheet"><b>Also on the call sheet</b><ul>${fashion.more.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>

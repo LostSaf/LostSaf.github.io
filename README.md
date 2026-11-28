@@ -66,3 +66,5 @@ media/              real footage, photos, the add-ons' own files
 ## Put it online
 
 It is served by GitHub Pages from the `main` branch of `LostSaf/LostSaf.github.io`. Push to `main` and the site updates within a minute or two.
+
+Run `python stamp.py` before pushing. It versions every script and stylesheet by a hash of the code, so a browser never runs a fresh page against stale modules it kept from an earlier visit.
