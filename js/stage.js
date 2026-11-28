@@ -84,6 +84,8 @@ export const me = {
   roller: null,
   idleLook: true,
   scale: 1,
+  gun: null,     // 'big' while he has the big gun out
+  charge: 0,     // 0 to 1 as it charges
 };
 
 let pointer = { x: W / 2, y: H / 2 };
@@ -108,7 +110,7 @@ export function show(at) {
 // A page change cuts off whatever he was doing: hops and walks already under way
 // stop steering him, so a job left over from the last page cannot drag him around.
 let epoch = 0;
-export function interrupt() { epoch++; me.anchor = null; me.aimTarget = null; me.moving = 0; }
+export function interrupt() { epoch++; me.anchor = null; me.aimTarget = null; me.moving = 0; holster(true); }
 
 export async function hop(target, o = {}) {
   me.moving++;
@@ -222,6 +224,42 @@ export function vacuum(secs = 1.4) {
 }
 let vac = null;
 
+// The big gun. Out it comes and it charges: three clicks, a rising whine, and
+// ink pixels rushing into the muzzle. Then one blast covers a whole room.
+export function loadGun(secs = 0.8) {
+  me.acting++;
+  me.gun = 'big'; me.charge = 0;
+  sfx.click();
+  return new Promise((res) => {
+    if (reduced) { me.charge = 1; res(); return; }
+    sfx.charge();
+    chargeJob = { t0: performance.now(), secs, res, clicks: 1 };
+  }).finally(() => { me.acting--; });
+}
+let chargeJob = null;
+
+export function blast(getRect, secs = 0.5, colors = INKS) {
+  me.acting++;
+  sfx.boom();
+  const m = muzzle();
+  const a = me.aim, dir = me.facing;
+  for (let i = 0; i < 22; i++) {
+    const ang = a + (Math.random() - 0.5) * 1.3, sp = 120 + Math.random() * 260;
+    parts.push({ kind: 'puff', x: m.x, y: m.y, vx: Math.cos(ang) * sp * dir, vy: Math.sin(ang) * sp, life: 0.18 + Math.random() * 0.2, age: 0, c: i % 3 ? '#fff1a8' : '#ffc414', s: SCALE * (1 + Math.random()) });
+  }
+  const view = document.getElementById('view');
+  if (view && !reduced) view.animate([{ transform: 'translate(0,0)' }, { transform: 'translate(-6px,3px)' }, { transform: 'translate(5px,-2px)' }, { transform: 'translate(-3px,1px)' }, { transform: 'translate(0,0)' }], { duration: 300, easing: 'steps(4, end)' });
+  return new Promise((res) => {
+    fireJobs.add({ getRect, colors, until: performance.now() + secs * 1000, acc: 0, res, rate: 950, big: true });
+  }).finally(() => { me.acting--; me.charge = 0; });
+}
+
+export function holster(quiet) {
+  if (chargeJob) { const r = chargeJob.res; chargeJob = null; r(); }
+  if (me.gun && !quiet) puff(me.x + me.facing * 10, me.y - 8 * SCALE, 5);
+  me.gun = null; me.charge = 0;
+}
+
 // Skipping the show: stop the printer and the hoover, and let everything still
 // in the air (the shattered screen's dust, ink, half-built letters) fade out at
 // once. Pending jobs resolve, so the show's own steps see the skip and stop.
@@ -231,6 +269,7 @@ export function clearEffects() {
   for (const job of assembleJobs) job.res();
   assembleJobs.clear();
   if (vac) { const r = vac.res; vac = null; r(); }
+  holster(true);
   for (const p of parts) { p.kind = 'fade'; p.age = 0; p.life = 0.2 + Math.random() * 0.2; }
   me.ink = 1;
   me.aimTarget = null;
@@ -295,14 +334,14 @@ function frame(now) {
   // fire jobs: spawn drops toward random points of the target
   for (const job of fireJobs) {
     const r = job.getRect();
-    job.acc += dt * 70;
+    job.acc += dt * (job.rate || 70);
     while (job.acc > 1) {
       job.acc -= 1;
       const m = muzzle();
       const tx = r.left + Math.random() * r.width, ty = r.top + Math.random() * r.height;
-      parts.push({ kind: 'shot', x: m.x, y: m.y, sx: m.x, sy: m.y, tx, ty, age: 0, life: 0.22 + Math.random() * 0.22, c: job.colors[(Math.random() * job.colors.length) | 0], s: SCALE * (Math.random() < 0.3 ? 1.5 : 1), arc: -20 - Math.random() * 60 });
+      parts.push({ kind: 'shot', x: m.x, y: m.y, sx: m.x, sy: m.y, tx, ty, age: 0, life: job.big ? 0.14 + Math.random() * 0.3 : 0.22 + Math.random() * 0.22, c: job.colors[(Math.random() * job.colors.length) | 0], s: SCALE * (job.big ? (Math.random() < 0.4 ? 2 : 1.2) : Math.random() < 0.3 ? 1.5 : 1), arc: job.big ? -8 - Math.random() * 40 : -20 - Math.random() * 60 });
     }
-    sfx.spray();
+    if (!job.big) sfx.spray();
     if (now > job.until) { fireJobs.delete(job); job.res(); }
   }
 
@@ -323,6 +362,18 @@ function frame(now) {
       for (const q of job.list) { q.kind = 'fade'; q.age = 0; q.life = 0.5 + Math.random() * 0.3; }
       job.res();
     }
+  }
+
+  if (chargeJob) {
+    const k = Math.min(1, (now - chargeJob.t0) / (chargeJob.secs * 1000));
+    me.charge = k;
+    if (k > chargeJob.clicks / 3 && chargeJob.clicks < 3) { chargeJob.clicks++; sfx.click(); }
+    const m = muzzle();
+    for (let i = 0; i < 3; i++) {
+      const ang = Math.random() * Math.PI * 2, r = (30 + Math.random() * 40) * (1.2 - k * 0.5);
+      parts.push({ kind: 'charge', sx: m.x + Math.cos(ang) * r, sy: m.y + Math.sin(ang) * r, x: 0, y: 0, tx: m.x, ty: m.y, age: 0, life: 0.18 + Math.random() * 0.12, c: INKS[(Math.random() * 3) | 0], s: SCALE });
+    }
+    if (k >= 1) { const r = chargeJob.res; chargeJob = null; r(); }
   }
 
   if (vac) {
@@ -367,6 +418,9 @@ function frame(now) {
     } else if (p.kind === 'dust') {
       if (!vac) { p.vx += (Math.random() - 0.5) * 20 * dt; p.vy += (Math.random() - 0.5) * 20 * dt - 2 * dt; p.vx *= 0.98; p.vy *= 0.98; }
       p.x += p.vx * dt; p.y += p.vy * dt;
+    } else if (p.kind === 'charge') {
+      const t = Math.min(1, p.age / p.life), e = t * t;
+      p.x = p.sx + (p.tx - p.sx) * e; p.y = p.sy + (p.ty - p.sy) * e;
     } else if (p.kind === 'puff') {
       p.x += p.vx * dt; p.y += p.vy * dt; p.vy *= 0.92;
     }
@@ -390,7 +444,7 @@ requestAnimationFrame(frame);
 function drawMe(now) {
   const st = compose({
     pose: me.pose, step: me.step, blink: me.blink, look: me.look, aim: me.aim,
-    fire: me.fire, flame: me.flame, ink: me.ink, breathe: me.breathe, t: now / 1000,
+    fire: me.fire, flame: me.flame, ink: me.ink, breathe: me.breathe, t: now / 1000, gun: me.gun, charge: me.charge,
   });
   lastFrame = st;
   const S = SCALE * me.scale;

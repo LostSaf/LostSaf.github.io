@@ -68,4 +68,9 @@ export const sfx = {
   whoosh: () => noise(1.1, { vol: 0.12, freq: 300, q: 0.6, sweep: 5 }),
   shatter: () => { noise(0.7, { vol: 0.35, freq: 2600, q: 0.4, sweep: 0.3 }); tone(90, 0.5, { type: 'sine', vol: 0.3, slide: 0.5 }); for (let i = 0; i < 8; i++) tone(1800 + Math.random() * 2400, 0.08, { vol: 0.04, at: 0.15 + i * 0.07 }); },
   suck: () => tone(200, 0.6, { type: 'sawtooth', vol: 0.04, slide: 3 }),
+  charge: () => { tone(150, 0.75, { type: 'sawtooth', vol: 0.05, slide: 5 }); tone(300, 0.75, { vol: 0.025, slide: 5 }); },
+  click: () => noise(0.035, { vol: 0.14, freq: 4200, q: 3 }),
+  boom: () => { tone(72, 0.55, { type: 'sine', vol: 0.5, slide: 0.4 }); noise(0.5, { vol: 0.38, freq: 900, q: 0.5, sweep: 0.25 }); noise(0.12, { vol: 0.2, freq: 4200, q: 0.7 }); },
+  dragon: () => { noise(0.8, { vol: 0.2, freq: 1300, q: 0.6, sweep: 0.4 }); tone(110, 0.6, { type: 'sawtooth', vol: 0.05, slide: 0.6 }); },
+  roar: () => { tone(85, 0.9, { type: 'sawtooth', vol: 0.09, slide: 0.55 }); noise(0.9, { vol: 0.16, freq: 420, q: 0.8, sweep: 0.6 }); },
 };

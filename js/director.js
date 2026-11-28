@@ -3,7 +3,7 @@
 // sign out of it, and then rides the elevator down, stepping out on each floor
 // you scroll to and building the room one piece at a time.
 
-import { me, show, hop, walk, say, fire, assemble, scatterDust, vacuum, clearEffects, wait, reduced, SCALE, home } from './stage.js';
+import { me, show, hop, walk, say, fire, assemble, scatterDust, vacuum, clearEffects, loadGun, blast, holster, wait, reduced, SCALE, home } from './stage.js';
 import { buildIn, buildNow, namePoints } from './print.js';
 import { floors as floorData } from './data.js';
 import { sfx } from './sfx.js';
@@ -287,29 +287,50 @@ async function buildFloor(floor) {
   const finish = () => items.forEach(buildNow);
   // ride the lift to this floor and step out of the doors
   if (!(await alight(floor)) || !visible(floor)) { finish(); return board(); }
-  const head = items.shift();
-  if (head) {
-    me.aimTarget = () => { const r = head.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
-    await Promise.all([fire(rectOf(head), 0.3), buildIn(head, { dur: 0.45 })]);
+  // then the whole room in one go: out comes the big gun, it charges, one blast
+  const room = () => {
+    const rs = items.map((el) => el.getBoundingClientRect()).filter((r) => r.width);
+    if (!rs.length) return floor.getBoundingClientRect();
+    const l = Math.min(...rs.map((r) => r.left)), t = Math.min(...rs.map((r) => r.top));
+    return { left: l, top: t, width: Math.max(...rs.map((r) => r.right)) - l, height: Math.max(...rs.map((r) => r.bottom)) - t };
+  };
+  // a tall room's floor can sit below the bottom of the screen: then he goes up on
+  // his jetpack to where you can see him, and fires from the air
+  const groundTop = () => floor.querySelector('.floor__ground').getBoundingClientRect().top;
+  let flying = false;
+  if (groundTop() > innerHeight - 30) {
+    const fr = floor.getBoundingClientRect();
+    const y = Math.max(fr.top + 150, Math.min(innerHeight * 0.74, groundTop() - 20));
+    const dy = y - fr.top;
+    const spot = { fn: () => ({ x: floor.querySelector('.floor__ground').getBoundingClientRect().right - 70, y: floor.getBoundingClientRect().top + dy }) };
+    await hop(spot, { height: 30 });
+    if (!floor.isConnected) return;
+    me.flame = true;
+    flying = true;
   }
-  // then the room, right to left, a few things at a time
-  items.sort((a, b) => b.getBoundingClientRect().left - a.getBoundingClientRect().left);
-  while (items.length) {
-    if (!floor.isConnected) { me.aimTarget = null; return; }
-    if (!visible(floor)) { finish(); break; }
-    const batch = items.splice(0, 3);
-    const lead = batch[0];
-    await walk(groundAt(floor, () => { const r = lead.getBoundingClientRect(); return r.left + r.width + 24; }), 340);
-    if (!floor.isConnected) { me.aimTarget = null; return; }
-    const union = () => {
-      const rs = batch.map((el) => el.getBoundingClientRect());
-      const l = Math.min(...rs.map((r) => r.left)), t = Math.min(...rs.map((r) => r.top));
-      return { left: l, top: t, width: Math.max(...rs.map((r) => r.right)) - l, height: Math.max(...rs.map((r) => r.bottom)) - t };
-    };
-    me.aimTarget = () => { const u = union(); return { x: u.left + u.width / 2, y: u.top + u.height / 2 }; };
-    await Promise.all([fire(union, 0.3 + batch.length * 0.12), ...batch.map((el, i) => buildIn(el, { dur: 0.6, delay: i * 0.12 }))]);
+  me.aimTarget = () => { const r = room(); return { x: r.left + r.width * 0.45, y: r.top + r.height * 0.55 }; };
+  if (Math.random() < 0.6) say(['stand back', 'big one', 'all at once', 'hold on'][(Math.random() * 4) | 0], 1.1);
+  await loadGun(0.8);
+  if (!floor.isConnected) { me.aimTarget = null; return; }
+  if (!visible(floor)) finish();
+  else {
+    // everything builds outward from where he stands, as the shot reaches it
+    const from = { x: me.x, y: me.y - 10 * SCALE };
+    await Promise.all([
+      blast(room, 0.5),
+      ...items.map((el) => {
+        const r = el.getBoundingClientRect();
+        const d = Math.hypot(r.left + r.width / 2 - from.x, r.top + r.height / 2 - from.y);
+        return buildIn(el, { dur: 0.55, delay: 0.05 + d / 2600 });
+      }),
+    ]);
   }
+  holster();
   me.aimTarget = null;
+  if (flying) {
+    me.flame = false;
+    if (floor.isConnected && visible(floor)) await hop(doorAt(floor), { height: 20 });
+  }
   // done: back to the doors and into the car
   if (floor.isConnected) await board();
 }

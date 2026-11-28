@@ -88,6 +88,10 @@ body.is-intro { overflow: hidden; }
    Stage (little Me), page change layer
    ========================================================================== */
 #stage { position: fixed; inset: 0; width: 100vw; height: 100vh; z-index: 900; pointer-events: none; image-rendering: pixelated; }
+/* the sky behind the building (js/sky.js), on the home page only */
+#sky { position: fixed; left: 0; top: 0; z-index: -1; pointer-events: none; image-rendering: pixelated; display: none; }
+body.is-home #sky { display: block; }
+html.is-over-sky-thing { cursor: pointer; }
 #me-hit { position: fixed; left: 0; top: 0; width: 48px; height: 80px; z-index: 901; padding: 0; border: 0; background: transparent; cursor: pointer; opacity: 0; pointer-events: none; }
 #me-hit.is-live { pointer-events: auto; }
 #next { position: fixed; inset: 0; z-index: 880; background: var(--paper); overflow: hidden; display: none; clip-path: inset(0 0 0 100%); }
@@ -605,14 +609,14 @@ body.is-intro .panel { display: none; }
 .street { position: relative; height: 70px; margin: 0 calc(-1 * var(--gutter)); background: linear-gradient(#9b9b9b 0 18px, var(--ink) 18px 22px, #4a4a52 22px); }
 .street::after { content: ""; position: absolute; left: 0; right: 0; top: 44px; height: 4px; background: repeating-linear-gradient(90deg, #f3e9b0 0 40px, transparent 40px 80px); }
 .cornerstone {
-  width: min(1240px, 100% - 2 * var(--gutter)); margin: 34px auto 0; padding-bottom: 60px;
+  width: min(1240px, 100% - 2 * var(--gutter)); margin: 34px auto 0; padding-bottom: 104px;
   display: grid; grid-template-columns: auto 1fr; gap: 20px 32px; align-items: start;
 }
 .cornerstone__stone {
   background: #cfc8bb; border: 4px solid var(--ink); padding: 14px 18px; text-align: center;
   font: 400 26px/1 var(--f-sign); box-shadow: inset 0 0 0 4px #b8b0a1;
 }
-.cornerstone ol { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px 28px; font-size: 15px; color: var(--ink-2); }
+.cornerstone ol { margin: 0; padding: 16px 20px; background: var(--paper); border: 3px solid var(--ink); box-shadow: 5px 5px 0 var(--ink); list-style: none; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 14px 28px; font-size: 15px; color: var(--ink-2); }
 .cornerstone li b { color: var(--ink); }
 
 /* the shoots: every photo on a snapping track, a film strip of the whole roll, the call sheet beside it */

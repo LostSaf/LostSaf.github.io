@@ -12,6 +12,7 @@ import { landingShow, watchFloors, stopWatching, buildAll, carAnchor, mountLift,
 import { me, show, hop, say, tween, setRoller, interrupt, reduced, SCALE, ease } from './stage.js';
 import { setOutfit, outfit, compose, onOutfit } from './sprite.js';
 import { sfx, unlockSound, sound } from './sfx.js';
+import { setSky } from './sky.js';
 
 const view = document.getElementById('view');
 const next = document.getElementById('next');
@@ -358,6 +359,7 @@ function mountProject(root, p) {
 
 function render(route, html) {
   view.innerHTML = html;
+  setSky(route.name === 'home');
   if (route.name === 'home') {
     if (built || reduced) buildAll(view);
     current = { route, cleanup: mountHome(view) };

@@ -108,6 +108,19 @@ const MACHINE = map([
 ]);
 const GRIP = { x: 3, y: 4 };
 const NOZZLE = { x: 9, y: 2.5 };
+// the big gun, for building a whole room in one shot: the drum lights up as it charges
+const BIG = map([
+  '....kkkkk.......',
+  '..kkmmmmmkkkkkk.',
+  '.kmmmmmmmmmmmmyk',
+  'kmmMmmmmmmmmmmyk',
+  'kmMMMMMMMMMMMMkk',
+  '.kkkkGGGkkkk....',
+  '...kGgggGk......',
+  '...kkkkkkk......',
+]);
+const BIG_GRIP = { x: 5, y: 5 };
+const BIG_NOZZLE = { x: 15, y: 2.5 };
 
 const HATS = {
   cap: { dx: 0, dy: -1, rows: map([
@@ -240,21 +253,31 @@ export function compose(st) {
   // arm and printer
   const sh = { x: bodyX + 6, y: bodyY + 2 };
   const aim = st.aim;
-  const recoil = st.fire ? ((st.t * 24) | 0) % 2 : 0;
+  const big = st.gun === 'big';
+  const GUN = big ? BIG : MACHINE, grip = big ? BIG_GRIP : GRIP, nozzle = big ? BIG_NOZZLE : NOZZLE;
+  const recoil = st.fire ? ((st.t * 24) | 0) % 2 + (big ? 1 : 0) : 0;
   const hand = { x: sh.x + Math.cos(aim) * (3 - recoil), y: sh.y + 1 + Math.sin(aim) * (3 - recoil) };
-  const sub = st.ink != null ? inkSub(st.ink) : null;
-  blitRotated(MACHINE, GRIP, hand.x, hand.y, aim, sub);
+  const sub = big ? chargeSub(st.charge || 0, st.t) : st.ink != null ? inkSub(st.ink) : null;
+  blitRotated(GUN, grip, hand.x, hand.y, aim, sub);
   line(sh.x, sh.y, hand.x, hand.y, P.r);
   set(hand.x, hand.y, P.s);
 
   // muzzle position in buffer space, for the stage to spray from
   const c = Math.cos(aim), s = Math.sin(aim);
-  const nx = NOZZLE.x - GRIP.x + 1, ny = NOZZLE.y - GRIP.y;
+  const nx = nozzle.x - grip.x + 1, ny = nozzle.y - grip.y;
   const muzzle = { x: hand.x + c * nx - s * ny, y: hand.y + s * nx + c * ny };
 
   img32.set(buf);
   cctx.putImageData(img, 0, 0);
   return { canvas: cnv, muzzle, shoulder: sh };
+}
+
+// the big gun's drum lights as it charges; fully charged, the muzzle flickers white hot
+function chargeSub(c, t) {
+  const flick = ((t * 14) | 0) % 2;
+  if (c >= 1) return { y: flick ? 'w' : 'a', g: 'g' };
+  if (c > 0) return { y: flick ? 'a' : 'A', g: c > 0.5 ? 'g' : 'G' };
+  return { g: 'G' };
 }
 
 // the screen on the printer fills up as it loads ink

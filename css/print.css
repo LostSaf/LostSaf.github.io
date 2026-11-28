@@ -25,3 +25,4 @@ body > *:not(#cv) { display: none !important; }
 #cv .cv-p ul { margin: 1pt 0 0; padding-left: 11pt; color: #333; }
 #cv .cv-skills p { margin: 0 0 2pt; }
 #cv .cv-foot { margin-top: 10pt; font: 400 7pt/1 "Atkinson Hyperlegible Mono", monospace; color: #777; }
+#sky { display: none !important; }
