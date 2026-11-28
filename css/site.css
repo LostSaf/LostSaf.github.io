@@ -113,6 +113,8 @@ body.is-intro.is-breaking #view { visibility: visible; }
 
 /* things waiting to be built */
 [data-s="wait"] { opacity: 0; }
+/* waiting for the shot to reach it: still hidden, or it shows whole and then pixelates again */
+[data-s="building"] { opacity: 0; }
 [data-s="wait"] * { pointer-events: none; }
 
 /* ==========================================================================
