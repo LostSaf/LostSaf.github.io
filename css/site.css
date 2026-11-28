@@ -22,7 +22,9 @@
   --f-mono: "Atkinson Hyperlegible Mono", ui-monospace, Menlo, monospace;
 
   --gutter: clamp(14px, 4vw, 56px);
-  --wallw: clamp(10px, 1.4vw, 18px);
+  --wallw: clamp(12px, 1.8vw, 24px);
+  /* pixel brickwork: staggered courses, each brick lit on top and shaded underneath */
+  --bricks: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='16' shape-rendering='crispEdges'%3E%3Crect width='24' height='16' fill='%23d8b39c'/%3E%3Crect x='0' y='0' width='11' height='7' fill='%23b8462f'/%3E%3Crect x='12' y='0' width='11' height='7' fill='%23a83e29'/%3E%3Crect x='0' y='8' width='5' height='7' fill='%23ad4029'/%3E%3Crect x='6' y='8' width='11' height='7' fill='%23bb4a32'/%3E%3Crect x='18' y='8' width='6' height='7' fill='%23ad4029'/%3E%3Cpath fill='%23d4654a' d='M0 0h11v1H0zM12 0h11v1H12zM0 8h5v1H0zM6 8h11v1H6zM18 8h6v1h-6z'/%3E%3Cpath fill='%238c3220' d='M0 6h11v1H0zM12 6h11v1H12zM0 14h5v1H0zM6 14h11v1H6zM18 14h6v1h-6z'/%3E%3C/svg%3E");
   --shaft: 132px;
   --ground: 28px;
   --night: 0;
@@ -215,9 +217,11 @@ body.is-intro .panel { display: none; }
 .deck {
   position: relative;
   display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 28px; align-items: end;
-  padding: 0 calc(var(--wallw) + 12px) 12px;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  padding: 18px calc(var(--wallw) + 12px) 0;
 }
 .notice {
+  z-index: 1; margin-bottom: 34px;
   background: #fff;
   border: 3px solid var(--ink);
   padding: 16px 18px 14px;
@@ -249,14 +253,37 @@ body.is-intro .panel { display: none; }
 
 /* water tank, with the day and night dial on it */
 .tank { position: relative; width: 150px; justify-self: end; }
+/* the sign's steel legs run on down to the roof, with a girder the notice is pinned to */
+.roof__posts { position: absolute; top: 0; bottom: 0; left: 8%; right: 8%; display: flex; justify-content: space-around; z-index: 0; pointer-events: none; }
+.roof__posts i { width: 12px; background: repeating-linear-gradient(45deg, #5d6470 0 6px, #434954 6px 12px); border-left: 3px solid var(--ink); border-right: 3px solid var(--ink); }
+.roof__posts::before { content: ""; position: absolute; left: calc(12.5% - 12px); right: calc(12.5% - 12px); top: 14px; height: 14px; background: repeating-linear-gradient(90deg, #707986 0 22px, #5d6470 22px 24px); border: 3px solid var(--ink); }
+/* an air conditioner on the roof, fan turning, with a vent pipe */
+.ac { position: relative; width: 104px; height: 70px; align-self: end; background: linear-gradient(#d5dbe2 0 8px, #c3cad3 8px); border: 3px solid var(--ink); border-bottom: 0; border-radius: 4px 4px 0 0; box-shadow: inset 0 -8px 0 #9aa3ae; }
+.ac__fan { position: absolute; left: 8px; top: 10px; width: 42px; height: 42px; border-radius: 50%; border: 3px solid var(--ink); background: radial-gradient(circle, #2b2833 0 4px, transparent 5px), repeating-conic-gradient(#4b5260 0 35deg, #9aa3ae 35deg 90deg); animation: fan .9s steps(6) infinite; }
+@keyframes fan { to { rotate: 1turn; } }
+.ac__grille { position: absolute; right: 8px; top: 10px; width: 36px; height: 42px; background: repeating-linear-gradient(#2b2833 0 3px, #c3cad3 3px 7px); border: 3px solid var(--ink); }
+.ac__pipe { position: absolute; right: 16px; bottom: calc(100% + 3px); width: 14px; height: 34px; background: linear-gradient(90deg, #8a94a2, #d5dbe2 45%, #8a94a2); border: 3px solid var(--ink); border-bottom: 0; }
+.ac__pipe::before { content: ""; position: absolute; left: -8px; right: -8px; top: -9px; height: 9px; background: #5d6470; border: 3px solid var(--ink); }
+@media (max-width: 1100px) { .ac { display: none; } .deck { grid-template-columns: minmax(0, 1fr) auto; } }
+/* a radio mast on the tank, its light blinking */
+.tank__mast { position: absolute; left: 28px; bottom: calc(100% + 10px); width: 6px; height: 74px; background: #434954; border: 2px solid var(--ink); z-index: 1; }
+.tank__mast::before { content: ""; position: absolute; left: 50%; top: -11px; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: #ff3b30; border: 2px solid var(--ink); box-shadow: 0 0 calc(4px + var(--night) * 16px) #ff3b30; animation: beacon 1.6s steps(2) infinite; }
+.tank__mast::after { content: ""; position: absolute; left: -12px; right: -12px; top: 14px; height: 18px; background: linear-gradient(#434954 0 4px, transparent 4px 12px, #434954 12px); border-left: 2px solid var(--ink); border-right: 2px solid var(--ink); }
+@keyframes beacon { 50% { background: #7a1d18; box-shadow: none; } }
+/* a parapet along the roof edge: brick, under a stone coping */
+.parapet { position: relative; height: 26px; background: var(--bricks) 0 0 / 48px 32px, var(--brick); box-shadow: -3px 0 0 var(--ink), 3px 0 0 var(--ink); filter: brightness(calc(1 - var(--night) * .35)); }
+.parapet::before { content: ""; position: absolute; left: -10px; right: -10px; top: -9px; height: 13px; background: linear-gradient(#ece6da 0 3px, #cfc8bb 3px 8px, #a9a193 8px); border: 3px solid var(--ink); }
+/* the slab under every floor sticks out past the walls as a concrete ledge */
+.ledges { position: absolute; inset: 0; pointer-events: none; z-index: 7; }
+.ledges i { position: absolute; left: calc(-1 * var(--wallw) - 12px); right: calc(-1 * var(--wallw) - 12px); height: 16px; background: radial-gradient(circle, #9a92a5 0 1.5px, transparent 2px) 7px 50% / 30px 100% repeat-x, linear-gradient(#625a6b 0 3px, #3a3442 3px 7px, #26212c 7px); border: 3px solid var(--ink); box-shadow: 0 4px 0 rgba(0, 0, 0, .25); }
 .tank__body {
   height: 96px; border: 3px solid var(--ink); border-radius: 10px 10px 4px 4px;
-  background: repeating-linear-gradient(90deg, #a8673f 0 14px, #94582f 14px 16px);
+  background: linear-gradient(transparent 0 16%, #3b2a22 16% 21%, transparent 21% 76%, #3b2a22 76% 81%, transparent 81%), repeating-linear-gradient(90deg, #a8673f 0 14px, #94582f 14px 16px);
   display: grid; place-items: center; position: relative;
 }
 .tank__body::before { content: ""; position: absolute; left: -6px; right: -6px; top: -14px; height: 18px; background: #6d4024; border: 3px solid var(--ink); border-radius: 50% 50% 4px 4px / 100% 100% 4px 4px; }
 .tank__legs { height: 34px; margin: 0 14px; border-left: 4px solid var(--ink); border-right: 4px solid var(--ink); background: linear-gradient(135deg, transparent 47%, var(--ink) 47% 53%, transparent 53%), linear-gradient(45deg, transparent 47%, var(--ink) 47% 53%, transparent 53%); }
-.dial { position: relative; width: 112px; height: 58px; cursor: grab; touch-action: none; }
+.dial { position: relative; width: 112px; height: 58px; cursor: grab; touch-action: none; background: #f4ecd8; border: 3px solid var(--ink); border-radius: 12px 12px 4px 4px; box-shadow: inset 0 -5px 0 #e0d4b6; }
 .dial:active { cursor: grabbing; }
 .dial__arc { position: absolute; inset: 0; border: 3px dashed rgba(27, 26, 34, .45); border-bottom: 0; border-radius: 60px 60px 0 0; }
 .dial__orb {
@@ -279,13 +306,13 @@ body.is-intro .panel { display: none; }
 }
 .tower::before, .tower::after {
   content: ""; position: absolute; top: -16px; bottom: 0; width: var(--wallw);
-  background-image: linear-gradient(0deg, var(--mortar) 2px, transparent 2px), linear-gradient(90deg, rgba(0,0,0,.18) 2px, transparent 2px);
-  background-size: 100% 12px, 100% 24px;
-  background-color: var(--brick);
+  background: var(--bricks) 0 0 / 48px 32px, var(--brick);
+  box-shadow: inset -3px 0 0 rgba(0, 0, 0, .2);
+  filter: brightness(calc(1 - var(--night) * .35));
   pointer-events: none;
 }
 .tower::before { left: calc(-1 * var(--wallw)); }
-.tower::after { right: calc(-1 * var(--wallw)); }
+.tower::after { right: calc(-1 * var(--wallw)); background-position: 12px 0, 0 0; box-shadow: inset 3px 0 0 rgba(0, 0, 0, .2); }
 
 /* the elevator shaft runs down the right of every floor */
 .shaft {
@@ -891,7 +918,7 @@ body.is-intro .panel { display: none; }
   .demo { height: 560px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .float3d, .sign__bulbs::before, .notice__now::before, .desk__cats .body, .desk__cats .zzz text { animation: none; }
+  .float3d, .sign__bulbs::before, .notice__now::before, .desk__cats .body, .desk__cats .zzz text, .ac__fan, .tank__mast::before { animation: none; }
   .car { transition: none; }
 }
 .sign__name.is-dark span { color: transparent; text-shadow: none; }

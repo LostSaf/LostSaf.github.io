@@ -113,16 +113,24 @@ function retint() {
     cloud: set3(...PAL.cloud, n), far: set3(...PAL.far, n), near: set3(...PAL.near, n),
     soil: set3(...PAL.soil, n), kaiju: set3(...PAL.kaiju, n), bird: set3(...PAL.bird, n)[0],
   };
-  // the sky: six bands, ordered dithering between them, so it reads as pixel art
-  const bands = set3(...PAL.sky, n);
+  // the sky: ten flat bands, blended from the palette, with a two row dither seam where
+  // one band meets the next, the way a pixel artist would paint it
+  const stops = set3(...PAL.sky, n);
+  const NB = 10;
+  const bands = [];
+  for (let i = 0; i < NB; i++) { const f = (i / (NB - 1)) * (stops.length - 1); const k = Math.min(stops.length - 2, Math.floor(f)); bands.push(mix(stops[k], stops[k + 1], f - k)); }
   const pc = document.createElement('canvas');
   pc.width = 2; pc.height = Math.max(2, CH);
   const px = pc.getContext('2d');
-  const bayer = [0.125, 0.625, 0.875, 0.375];
+  const rows = pc.height / NB;
   for (let y = 0; y < pc.height; y++) {
-    const f = (y / (pc.height - 1)) * (bands.length - 1);
-    const i = Math.min(bands.length - 2, Math.floor(f)), fr = f - i;
-    for (let x = 0; x < 2; x++) { px.fillStyle = fr > bayer[(y & 1) * 2 + x] ? bands[i + 1] : bands[i]; px.fillRect(x, y, 1, 1); }
+    const b = Math.min(NB - 1, Math.floor(y / rows));
+    const into = (b + 1) * rows - y;           // rows left before the next band starts
+    for (let x = 0; x < 2; x++) {
+      const seam = b < NB - 1 && into <= 2 && (x + y) % 2 === (into <= 1 ? 0 : 1) && (into <= 1 || x === 0);
+      px.fillStyle = seam ? bands[b + 1] : bands[b];
+      px.fillRect(x, y, 1, 1);
+    }
   }
   skyPattern = g.createPattern(pc, 'repeat');
   SPR.clouds = [18, 26, 34, 44, 30].map((w, i) => cloudSprite(w, 11 + i * 7, C.cloud));

@@ -53,6 +53,19 @@ function mountHome(root) {
   // follows it, unless little Me is out on a floor and has it waiting for him
   offs.push(mountLift(root, setPanel));
 
+  // the slab under each floor sticks out past the walls as a ledge
+  const tower = root.querySelector('.tower');
+  const floorsEls = [...root.querySelectorAll('.floor')];
+  const ledges = document.createElement('div');
+  ledges.className = 'ledges';
+  ledges.setAttribute('aria-hidden', 'true');
+  tower.appendChild(ledges);
+  const placeLedges = () => { ledges.innerHTML = '<i style="top:-16px"></i>' + floorsEls.map((f) => `<i style="top:${f.offsetTop + f.offsetHeight - 16}px"></i>`).join(''); };
+  placeLedges();
+  const lro = new ResizeObserver(placeLedges);
+  lro.observe(tower);
+  offs.push(() => lro.disconnect());
+
   // workshop tags light up everything that used them
   const tape = root.querySelector('.tape');
   const building = root.querySelector('.building');

@@ -55,6 +55,7 @@ function roof() {
       <div class="sign__legs" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
     </div>
     <div class="deck">
+      <div class="roof__posts" aria-hidden="true" ${W}><i></i><i></i><i></i><i></i></div>
       <div class="notice" ${W}>
         <p class="notice__pitch">${esc(site.pitch)}</p>
         <div class="notice__links">
@@ -64,11 +65,14 @@ function roof() {
         </div>
         <p class="notice__now">${esc(site.now)}</p>
       </div>
+      <div class="ac" aria-hidden="true" ${W}><span class="ac__fan"></span><span class="ac__grille"></span><span class="ac__pipe"></span></div>
       <div class="tank" ${W} aria-hidden="false">
+        <i class="tank__mast" aria-hidden="true"></i>
         <div class="tank__body"><div class="dial" role="slider" tabindex="0" aria-label="Time of day in the building" aria-valuemin="0" aria-valuemax="24" aria-valuenow="12"><i class="dial__arc"></i><i class="dial__orb"></i><span class="dial__time">12:00</span></div></div>
         <div class="tank__legs"></div>
       </div>
     </div>
+    <div class="parapet" aria-hidden="true" ${W}></div>
   </header>`;
 }
 
