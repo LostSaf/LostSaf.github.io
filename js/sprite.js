@@ -211,7 +211,11 @@ export function compose(st) {
     if (f & 2) set(bodyX - 2 + 1, fy + 2, P.A);
     if (f & 1) set(bodyX - 2, fy + 1, P.A);
   }
-  blit(legs, ox - 4, oy - 3 - (st.pose === 'sit' ? -2 : 0) + (legs.length - 4));
+  const legY = oy - 3 - (st.pose === 'sit' ? -2 : 0) + (legs.length - 4);
+  blit(legs, ox - 4, legY);
+  // on the up beat the feet stay planted and the legs stretch a pixel, so the
+  // body rises as one piece instead of lifting off its legs
+  if (bob) blit([legs[0]], ox - 4, legY - 1);
   blit(PACK, bodyX - 2, bodyY + 0);
   blit(BODY, bodyX, bodyY);
 

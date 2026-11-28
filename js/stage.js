@@ -222,6 +222,20 @@ export function vacuum(secs = 1.4) {
 }
 let vac = null;
 
+// Skipping the show: stop the printer and the hoover, and let everything still
+// in the air (the shattered screen's dust, ink, half-built letters) fade out at
+// once. Pending jobs resolve, so the show's own steps see the skip and stop.
+export function clearEffects() {
+  for (const job of fireJobs) job.res();
+  fireJobs.clear();
+  for (const job of assembleJobs) job.res();
+  assembleJobs.clear();
+  if (vac) { const r = vac.res; vac = null; r(); }
+  for (const p of parts) { p.kind = 'fade'; p.age = 0; p.life = 0.2 + Math.random() * 0.2; }
+  me.ink = 1;
+  me.aimTarget = null;
+}
+
 // ------------------------------------------------------------------ roller
 export function setRoller(r) { me.roller = r; }
 

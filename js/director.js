@@ -3,7 +3,7 @@
 // sign out of it, and then rides the elevator down, stepping out on each floor
 // you scroll to and building the room one piece at a time.
 
-import { me, show, hop, walk, say, fire, assemble, scatterDust, vacuum, wait, reduced, SCALE, home } from './stage.js';
+import { me, show, hop, walk, say, fire, assemble, scatterDust, vacuum, clearEffects, wait, reduced, SCALE, home } from './stage.js';
 import { buildIn, buildNow, namePoints } from './print.js';
 import { floors as floorData } from './data.js';
 import { sfx } from './sfx.js';
@@ -238,7 +238,7 @@ function raiseTower() {
 function skipShow() {
   if (!showing) return;
   skipped = true;
-  me.aimTarget = null;
+  clearEffects();
   const roof = $('.roof');
   roof && roof.querySelectorAll('[data-s]').forEach(buildNow);
   [$('.tower'), $('.street'), $('.cornerstone')].forEach(buildNow);
