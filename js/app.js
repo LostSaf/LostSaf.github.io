@@ -142,7 +142,7 @@ let shoot = null; // the open shoot: { go, step, at, opener, off }
 function openShoot(slug) {
   const o = fashion.outfits;
   const x = slug === 'off-duty' && o && o.looks.length
-    ? { slug, title: o.title, org: 'My own outfits', roles: ['Stylist', 'Model'], desc: o.note, photos: o.looks.map((l) => l.photo), captions: o.looks.map((l) => l.caption || ''), own: true }
+    ? { slug, title: o.title, org: 'My own outfits', roles: ['Stylist', 'Model'], desc: o.note, photos: o.looks.map((l) => l.photo), captions: o.looks.some((l) => l.caption) ? o.looks.map((l) => l.caption || '') : null, own: true }
     : fashion.productions.find((p) => p.slug === slug);
   if (!x) return;
   if (!lb) {

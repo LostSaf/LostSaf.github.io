@@ -585,8 +585,8 @@ export const fashion = {
   // { photo: 'outfits/look-1.jpg', caption: 'What it is, in a line' }
   outfits: {
     title: 'Off duty',
-    note: 'What I actually wear. Styled by me, on me.',
-    looks: [],
+    note: 'What I actually wear, and how I post it: styled by me, on me, edits and all.',
+    looks: Array.from({ length: 34 }, (_, i) => ({ photo: `outfits/look-${String(i + 1).padStart(2, '0')}.jpg` })),
   },
 };
 
