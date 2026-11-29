@@ -645,9 +645,24 @@ body.is-intro .panel { display: none; }
 .pobox::after { content: ""; position: absolute; right: 12px; top: 12px; width: 14px; height: 14px; border-radius: 50%; background: #6b4f1d; border: 2px solid var(--ink); }
 .hello { flex: 1 1 100%; margin: 0; font: 400 clamp(60px, 10vw, 150px)/.85 var(--f-sign); color: var(--accent); text-transform: uppercase; text-shadow: 0 0 calc(var(--night) * 22px) rgba(255, 207, 63, .7), 0 5px 0 var(--ink); }
 .printer { width: 190px; display: grid; justify-items: center; z-index: 4; position: relative; background: none; border: 0; padding: 0; cursor: pointer; }
-.printer__paper { width: 120px; height: 46px; background: #fff; border: 3px solid var(--ink); border-bottom: 0; transition: transform .4s var(--ease); background-image: repeating-linear-gradient(transparent 0 8px, #c9c9c9 8px 9px); }
-.printer:hover .printer__paper { transform: translateY(-10px); }
-.printer__body { width: 100%; height: 70px; color: var(--ink); background: #e9e6df; border: 3px solid var(--ink); border-radius: 8px 8px 4px 4px; display: grid; place-items: center; font: 400 22px/1 var(--f-sign); box-shadow: inset 0 -10px 0 #cfcac0; }
+/* the paper is a printed CV page behind the printer body; on hover it feeds up out of the slot
+   a line at a time, the bottom of the sheet always still inside the printer */
+.printer__paper {
+  position: relative; z-index: 0; width: 124px; height: 80px; margin-bottom: -36px;
+  border: 3px solid var(--ink);
+  background:
+    linear-gradient(var(--ink) 0 0) 12px 11px / 58px 7px no-repeat,
+    linear-gradient(var(--neon) 0 0) 12px 23px / 36px 3px no-repeat,
+    repeating-linear-gradient(#c3c0ba 0 2px, transparent 2px 7px) 12px 33px / 96px 37px no-repeat,
+    #fff;
+  transform: translateY(30px);
+  transition: transform 1.1s steps(11, end);
+}
+.printer:hover .printer__paper, .printer:focus-visible .printer__paper { transform: translateY(-4px); }
+.printer:hover .printer__body, .printer:focus-visible .printer__body { animation: whirr .1s steps(2) 11; }
+@keyframes whirr { 50% { transform: translateY(1px); } }
+.printer__body { position: relative; z-index: 1; width: 100%; height: 70px; color: var(--ink); background: #e9e6df; border: 3px solid var(--ink); border-radius: 8px 8px 4px 4px; display: grid; place-items: center; font: 400 22px/1 var(--f-sign); box-shadow: inset 0 -10px 0 #cfcac0; }
+.printer__body::before { content: ""; position: absolute; left: 50%; top: 7px; width: 142px; height: 7px; margin-left: -71px; background: var(--ink); border-radius: 4px; } /* the slot the paper comes out of */
 
 /* the street and the cornerstone */
 .street { position: relative; height: 70px; margin: 0 calc(-1 * var(--gutter)); background: linear-gradient(#9b9b9b 0 18px, var(--ink) 18px 22px, #4a4a52 22px); }

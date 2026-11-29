@@ -191,6 +191,11 @@ for (let i = 0; i < 14; i++) clouds.push({ x: rand(), y: rand(), s: Math.floor(r
 const flocks = [];
 const sparks = [];              // fire, tractor beam glitter, shooting stars
 let dragon = null, dragonAt = 3.5;
+// things that fly live in the sky, not on the screen: the sky scrolls past at this
+// fraction of the page's speed, so they drift by as you scroll, like the clouds
+const FLY = 0.35;
+let OY = 0;                     // how far the sky has scrolled, in sky pixels
+const view = () => (scrollY * FLY) / U;
 const LOOP = 3.2;            // seconds for the dragon to fly one loop, when you click it
 let ufo = null, ufoAt = 9;
 const flapper = { x: 0.2, y: 0.25, vx: 0, vy: 0, tx: 0.3, ty: 0.2, next: 0, blinkAt: 2, spin: 0 };
@@ -204,13 +209,13 @@ function spawnFlock() {
   const n = 3 + Math.floor(rand() * 4);
   const members = [];
   for (let i = 0; i < n; i++) members.push({ dx: -dir * i * (5 + rand() * 2), dy: (i % 2 ? 1 : -1) * Math.ceil(i / 2) * 3 + rand() * 2, ph: rand() * 3 });
-  flocks.push({ dir, x: dir > 0 ? -10 : CW + 10, y: CH * (0.08 + rand() * 0.45), v: 16 + rand() * 10, members, scatter: 0 });
+  flocks.push({ dir, x: dir > 0 ? -10 : CW + 10, y: view() + CH * (0.08 + rand() * 0.45), v: 16 + rand() * 10, members, scatter: 0 });
 }
 
 function spawnDragon() {
   const dir = rand() < 0.5 ? 1 : -1;
-  const y = CH * (0.18 + rand() * 0.38);
-  dragon = { x: dir > 0 ? -14 : CW + 14, y, dir, base: dir > 0 ? 0 : Math.PI, ang: dir > 0 ? 0 : Math.PI, v: 34, t: 0, trail: [], loop: 0, fire: 0, fireAt: 1.2 + rand() * 2 };
+  const y = view() + CH * (0.18 + rand() * 0.38);
+  dragon = { x: dir > 0 ? -14 : CW + 14, y, y0: y, dir, base: dir > 0 ? 0 : Math.PI, ang: dir > 0 ? 0 : Math.PI, v: 34, t: 0, trail: [], loop: 0, fire: 0, fireAt: 1.2 + rand() * 2 };
 }
 
 // somewhere you can actually see: the middle of a wide gutter, or anywhere when there is none
@@ -228,7 +233,8 @@ function openX() {
 function spawnUfo() {
   const hx = openX();
   const sx = hx < CW / 2 ? -20 : CW + 20;
-  ufo = { phase: 'in', t: 0, sx, sy: -12, hx, hy: CH * (0.12 + rand() * 0.25), x: sx, y: -12, beam: 0, light: 0, blinkAt: 1 };
+  const top = view();
+  ufo = { phase: 'in', t: 0, sx, sy: top - 12, hx, hy: top + CH * (0.12 + rand() * 0.25), x: sx, y: top - 12, beam: 0, light: 0, blinkAt: 1 };
 }
 
 // ------------------------------------------------------------------ update
@@ -258,7 +264,7 @@ function update(dt) {
     d.fire -= dt;
     const v = d.v * (d.loop > 0 ? 1.8 : 1);
     d.x += Math.cos(d.ang) * v * dt; d.y += Math.sin(d.ang) * v * dt;
-    d.y = clamp(d.y, 10, CH * 0.7);
+    d.y = clamp(d.y, d.y0 - CH * 0.35, d.y0 + CH * 0.35);
     follow(d.trail, d.x, d.y, 100);
     if (d.fire > 0) {
       const dir = Math.cos(d.ang) >= 0 ? 1 : -1;
@@ -280,19 +286,20 @@ function update(dt) {
       u.x = u.hx + Math.sin(u.t * 0.9) * 6; u.y = u.hy + Math.sin(u.t * 2.2) * 2;
       u.beam = u.t > 1.5 && u.t < 4.5 ? Math.min(1, u.beam + dt * 3) : Math.max(0, u.beam - dt * 3);
       if (u.beam > 0.3 && rand() < 0.5) sparks.push({ x: u.x - 6 + rand() * 12 + (rand() - 0.5) * 14, y: u.y + 40 + rand() * 20, vx: 0, vy: -20 - rand() * 15, life: 1.2, age: 0, kind: 'glint' });
-      if (u.t > 6.5) { u.phase = 'out'; u.t = 0; u.sx = u.x; u.sy = u.y; u.ex = rand() < 0.5 ? -40 : CW + 40; }
+      if (u.t > 6.5) { u.phase = 'out'; u.t = 0; u.sx = u.x; u.sy = u.y; u.ex = rand() < 0.5 ? -40 : CW + 40; u.ey = view() - 30; }
     } else {
       const k = clamp(u.t / 0.7); const e = k * k * k;
-      u.x = u.sx + (u.ex - u.sx) * e; u.y = u.sy + (-30 - u.sy) * e;
+      u.x = u.sx + (u.ex - u.sx) * e; u.y = u.sy + (u.ey - u.sy) * e;
       if (k >= 1) { ufo = null; ufoAt = T + 20 + rand() * 14; }
     }
   }
 
   // the flapper wanders between points of the sky
   const fl = flapper;
-  if (T > fl.next) { fl.tx = clamp(openX() / CW, 0.03, 0.97); fl.ty = 0.06 + rand() * 0.5; fl.next = T + 2.5 + rand() * 3; }
-  fl.vx += ((fl.tx - fl.x) * 0.6 - fl.vx) * dt * 1.4; fl.vy += ((fl.ty - fl.y) * 0.6 - fl.vy) * dt * 1.4;
-  fl.x += fl.vx * dt; fl.y += fl.vy * dt;
+  if (fl.yy === undefined) fl.yy = view() + CH * 0.25;
+  if (T > fl.next) { fl.tx = clamp(openX() / CW, 0.03, 0.97); fl.ty = view() + CH * (0.06 + rand() * 0.5); fl.next = T + 2.5 + rand() * 3; }
+  fl.vx += ((fl.tx - fl.x) * 0.6 - fl.vx) * dt * 1.4; fl.vy += ((fl.ty - fl.yy) * 0.6 - fl.vy) * dt * 1.4;
+  fl.x += fl.vx * dt; fl.yy += fl.vy * dt;
   fl.spin = Math.max(0, fl.spin - dt);
 
   // the monster behind the hills: rise, look around, roar, sink
@@ -321,6 +328,7 @@ function update(dt) {
 function draw() {
   hits = [];
   const s = scrollY, H = innerHeight;
+  OY = Math.round(view());
   const bld = document.querySelector('#view .building')?.getBoundingClientRect();
   const street = document.querySelector('#view .street')?.getBoundingClientRect();
   const gl = bld ? bld.left : 0, gr = bld ? innerWidth - bld.right : 0;
@@ -461,10 +469,10 @@ function drawFlocks() {
     for (const m of f.members) {
       const fr = Math.floor((T * 7 + m.ph) % 3);
       const sp = bats ? SPR.bats[fr % 2] : SPR.birds[fr];
-      const x = Math.round(f.x + m.dx), y = Math.round(f.y + m.dy + Math.sin(T * 2 + m.ph) * 1.5);
+      const x = Math.round(f.x + m.dx), y = Math.round(f.y + m.dy - OY + Math.sin(T * 2 + m.ph) * 1.5);
       g.drawImage(sp, x, y);
     }
-    const xs = f.members.map((m) => f.x + m.dx), ys = f.members.map((m) => f.y + m.dy);
+    const xs = f.members.map((m) => f.x + m.dx), ys = f.members.map((m) => f.y + m.dy - OY);
     hits.push({ kind: 'flock', ref: f, x0: (Math.min(...xs) - 3) * U, y0: (Math.min(...ys) - 3) * U, x1: (Math.max(...xs) + 9) * U, y1: (Math.max(...ys) + 7) * U });
   }
 }
@@ -472,6 +480,7 @@ function drawFlocks() {
 function drawDragon() {
   const d = dragon;
   if (!d || d.trail.length < 2) return;
+  g.save(); g.translate(0, -OY);
   const N = 30, gap = 3;
   const seg = [];
   for (let k = 0; k < N; k++) { const p = d.trail[Math.min(d.trail.length - 1, k * gap)]; seg.push(p); }
@@ -500,13 +509,14 @@ function drawDragon() {
   // whiskers, trailing back and waving
   g.fillStyle = CLAW;
   for (let i = 1; i <= 7; i++) g.fillRect(x + dir * (8 - i * 1.6) | 0, y + 3 + Math.round(Math.sin(T * 6 + i * 0.8) * 1.2) + (i > 3 ? 1 : 0), 1, 1);
-  hits.push({ kind: 'dragon', x0: (x - 9) * U, y0: (y - 9) * U, x1: (x + 10) * U, y1: (y + 8) * U });
+  g.restore();
+  hits.push({ kind: 'dragon', x0: (x - 9) * U, y0: (y - 9 - OY) * U, x1: (x + 10) * U, y1: (y + 8 - OY) * U });
 }
 
 function drawUfo() {
   const u = ufo;
   if (!u) return;
-  const x = Math.round(u.x) - 9, y = Math.round(u.y) - 4;
+  const x = Math.round(u.x) - 9, y = Math.round(u.y - OY) - 4;
   if (u.beam > 0) {
     g.globalAlpha = 0.32 * u.beam + Math.sin(T * 20) * 0.04;
     g.fillStyle = '#fff6a8';
@@ -520,7 +530,8 @@ function drawUfo() {
 
 function drawFlapper() {
   const f = flapper;
-  const x = Math.round(f.x * CW) - 8, y = Math.round(f.y * CH + Math.sin(T * 3) * 2) - 5;
+  if (f.yy === undefined) f.yy = view() + CH * 0.25;
+  const x = Math.round(f.x * CW) - 8, y = Math.round(f.yy - OY + Math.sin(T * 3) * 2) - 5;
   const fr = Math.floor(T * (f.spin > 0 ? 16 : 8)) % 2;
   const blink = (T % 3.7) < 0.14;
   const sp = (blink ? SPR.flapperBlink : SPR.flapper)[fr];
@@ -533,9 +544,10 @@ function drawFlapper() {
 function drawSparks() {
   for (const s of sparks) {
     const k = s.age / s.life;
-    if (s.kind === 'fire') { g.fillStyle = k < 0.25 ? '#fff1a8' : k < 0.5 ? '#ffcf3f' : k < 0.75 ? '#ff7a1a' : '#9a8d9e'; g.fillRect(Math.round(s.x), Math.round(s.y), k < 0.6 ? 2 : 1, k < 0.6 ? 2 : 1); }
-    else if (s.kind === 'glint') { g.globalAlpha = 1 - k; g.fillStyle = '#fffbe0'; g.fillRect(Math.round(s.x), Math.round(s.y), 1, 1); g.globalAlpha = 1; }
-    else if (s.kind === 'star') { g.globalAlpha = 1 - k; g.fillStyle = '#fff3c4'; for (let i = 0; i < 6; i++) g.fillRect(Math.round(s.x - i * 2), Math.round(s.y - i), 1, 1); g.globalAlpha = 1; }
+    const sy = s.kind === 'star' ? s.y : s.y - OY;
+    if (s.kind === 'fire') { g.fillStyle = k < 0.25 ? '#fff1a8' : k < 0.5 ? '#ffcf3f' : k < 0.75 ? '#ff7a1a' : '#9a8d9e'; g.fillRect(Math.round(s.x), Math.round(sy), k < 0.6 ? 2 : 1, k < 0.6 ? 2 : 1); }
+    else if (s.kind === 'glint') { g.globalAlpha = 1 - k; g.fillStyle = '#fffbe0'; g.fillRect(Math.round(s.x), Math.round(sy), 1, 1); g.globalAlpha = 1; }
+    else if (s.kind === 'star') { g.globalAlpha = 1 - k; g.fillStyle = '#fff3c4'; for (let i = 0; i < 6; i++) g.fillRect(Math.round(s.x - i * 2), Math.round(sy - i), 1, 1); g.globalAlpha = 1; }
   }
 }
 
@@ -565,8 +577,8 @@ document.addEventListener('click', (e) => {
   const h = hitAt(e.clientX, e.clientY);
   if (!h) return;
   if (h.kind === 'dragon' && dragon) { dragon.fire = 1.4; if (dragon.loop <= 0) dragon.loop = LOOP; sfx.dragon(); }
-  else if (h.kind === 'ufo' && ufo && ufo.phase !== 'out') { ufo.phase = 'out'; ufo.t = 0; ufo.sx = ufo.x; ufo.sy = ufo.y; ufo.ex = ufo.x < CW / 2 ? CW + 40 : -40; sfx.whoosh(); }
-  else if (h.kind === 'flapper') { flapper.spin = 0.8; flapper.vy -= 0.4; sfx.jump(); }
+  else if (h.kind === 'ufo' && ufo && ufo.phase !== 'out') { ufo.phase = 'out'; ufo.t = 0; ufo.sx = ufo.x; ufo.sy = ufo.y; ufo.ex = ufo.x < CW / 2 ? CW + 40 : -40; ufo.ey = view() - 30; sfx.whoosh(); }
+  else if (h.kind === 'flapper') { flapper.spin = 0.8; flapper.vy -= 0.4 * CH; sfx.jump(); }
   else if (h.kind === 'flock') { h.ref.scatter = 1; sfx.blip(); }
   else if (h.kind === 'kaiju') { kaiju.roar = 1.2; if (kaiju.phase === 'look') kaiju.t = Math.min(kaiju.t, 1.5); sfx.roar(); }
   else if (h.kind === 'worm') { worm.dir *= -1; sfx.blip(); }
@@ -581,6 +593,41 @@ document.addEventListener('pointermove', (e) => {
   });
 }, { passive: true });
 
+// ------------------------------------------------------------------ painting it in
+// After the shatter the page is blank paper. Little Me paints the sky with the big
+// gun: it fills in from the muzzle outward, a front of wet ink just ahead of it.
+const PAPER = '#fdfdf9';
+const WET = ['#3f8fd8', '#7bb9ec', '#ffffff', '#ff4fa3', '#ffcf3f', '#2b44e0'];
+const CELL = 4;
+const paint = { p: 1, active: false, t0: 0, dur: 1000, cells: null, cw: 0, ch: 0, res: null };
+export function blankSky() { paint.p = 0; paint.active = false; needsDraw = true; }
+export function paintSkyNow() {
+  paint.p = 1; paint.active = false; needsDraw = true;
+  if (paint.res) { const r = paint.res; paint.res = null; r(); }
+}
+export function paintSky(x, y, secs = 1.1) {
+  if (reduced || paint.p >= 1) { paintSkyNow(); return Promise.resolve(); }
+  return new Promise((res) => {
+    const cw = Math.ceil(CW / CELL), ch = Math.ceil(CH / CELL);
+    const ox = x / U / CELL, oy = y / U / CELL;
+    const far = Math.hypot(Math.max(ox, cw - ox), Math.max(oy, ch - oy)) || 1;
+    const cells = new Float32Array(cw * ch);
+    for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) cells[j * cw + i] = (Math.hypot(i + 0.5 - ox, j + 0.5 - oy) / far) * 0.82 + rand() * 0.16;
+    Object.assign(paint, { active: true, t0: performance.now(), dur: secs * 1000, cells, cw, ch, res });
+  });
+}
+function drawPaint() {
+  const P = paint.p;
+  if (!paint.cells) { g.fillStyle = PAPER; g.fillRect(0, 0, CW, CH); return; }
+  const { cells, cw, ch } = paint;
+  for (let j = 0; j < ch; j++) for (let i = 0; i < cw; i++) {
+    const th = cells[j * cw + i];
+    if (th <= P - 0.05) continue;
+    g.fillStyle = th > P ? PAPER : WET[(i * 7 + j * 13) % WET.length];
+    g.fillRect(i * CELL, j * CELL, CELL, CELL);
+  }
+}
+
 // ------------------------------------------------------------------ the loop
 let last = performance.now(), lastDraw = 0;
 function frame(now) {
@@ -594,10 +641,16 @@ function frame(now) {
   const key = Math.round(n * 24);
   if (key !== nightKey) { nightKey = key; night = n; retint(); needsDraw = true; }
   update(dt);
+  if (paint.active) {
+    paint.p = clamp((now - paint.t0) / paint.dur);
+    if (paint.p >= 1) paintSkyNow();
+  }
+  if (paint.p <= 0) { hits = []; g.fillStyle = PAPER; g.fillRect(0, 0, CW, CH); return; }
   if (reduced) { if (needsDraw) { draw(); needsDraw = false; } return; }
   if (now - lastDraw < 32) return;     // about thirty frames a second is plenty for pixel art
   lastDraw = now;
   draw();
+  if (paint.p < 1) { drawPaint(); hits = []; }
 }
 
 export function setSky(isHome) {

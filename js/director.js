@@ -3,7 +3,8 @@
 // sign out of it, and then rides the elevator down, stepping out on each floor
 // you scroll to and building the room one piece at a time.
 
-import { me, show, hop, walk, say, fire, assemble, scatterDust, vacuum, clearEffects, loadGun, blast, holster, wait, reduced, SCALE, home } from './stage.js';
+import { me, show, hop, walk, say, fire, assemble, scatterDust, vacuum, clearEffects, loadGun, blast, holster, muzzle, wait, reduced, SCALE, home } from './stage.js';
+import { paintSky, paintSkyNow } from './sky.js';
 import { buildIn, buildNow, namePoints } from './print.js';
 import { floors as floorData } from './data.js';
 import { sfx } from './sfx.js';
@@ -106,7 +107,7 @@ async function board() {
   if (f && f.isConnected && visible(f)) {
     await moveCar(f.id);
     await walk(doorAt(f), 340);
-    await hop(CAR, { height: 46 });
+    if ((await hop(CAR, { height: 46, until: () => !visible(f) })) === false) me.anchor = CAR;
   } else if (f) {
     // nobody can see that floor, so no need to make him walk it
     me.anchor = CAR;
@@ -118,8 +119,10 @@ async function board() {
 async function alight(floor) {
   await board();
   await moveCar(floor.id);
-  if (!floor.isConnected) return false;
-  await hop(doorAt(floor), { height: 46 });
+  // scrolled away while the lift was on its way: stay in the car rather than jump after it
+  if (!floor.isConnected || !visible(floor)) return false;
+  // out of the doors; if the floor scrolls away mid hop, he stays in the car
+  if ((await hop(doorAt(floor), { height: 46, until: () => !visible(floor) })) === false) { me.anchor = CAR; return false; }
   out = floor;
   return true;
 }
@@ -174,6 +177,19 @@ export async function landingShow(intro) {
     me.ink = 1;
     if (skipped) return;
 
+    // the page is a blank canvas: out comes the big gun, and the sky goes on in one shot
+    me.aimTarget = () => ({ x: innerWidth * 0.55, y: innerHeight * 0.22 });
+    say('needs colour', 1.2);
+    await loadGun(0.7);
+    if (skipped) return;
+    const night = parseFloat(document.documentElement.style.getPropertyValue('--night')) || 0;
+    const skyInk = night > 0.5 ? ['#11143a', '#2b2560', '#5a5f8c', '#e9ecff'] : ['#3f8fd8', '#7bb9ec', '#c3e1f7', '#ffffff'];
+    const m = muzzle();
+    await Promise.all([blast(() => ({ left: 0, top: 0, width: innerWidth, height: innerHeight * 0.85 }), 0.6, skyInk), paintSky(m.x, m.y, 1.1)]);
+    holster();
+    me.aimTarget = null;
+    if (skipped) return;
+
     // the sign: the board first, then the name out of flying pixels
     const sign = $('.sign');
     await hop(roofSpot(0.5), { height: 160 });
@@ -211,6 +227,7 @@ export async function landingShow(intro) {
   };
 
   if (reduced) {
+    paintSkyNow();
     buildAll(document.getElementById('view'));
     show(carAnchor());
     me.anchor = carAnchor();
@@ -239,6 +256,7 @@ function skipShow() {
   if (!showing) return;
   skipped = true;
   clearEffects();
+  paintSkyNow();
   const roof = $('.roof');
   roof && roof.querySelectorAll('[data-s]').forEach(buildNow);
   [$('.tower'), $('.street'), $('.cornerstone')].forEach(buildNow);
@@ -303,25 +321,29 @@ async function buildFloor(floor) {
     const y = Math.max(fr.top + 150, Math.min(innerHeight * 0.74, groundTop() - 20));
     const dy = y - fr.top;
     const spot = { fn: () => ({ x: floor.querySelector('.floor__ground').getBoundingClientRect().right - 70, y: floor.getBoundingClientRect().top + dy }) };
-    await hop(spot, { height: 30 });
+    if ((await hop(spot, { height: 30, until: () => !visible(floor) })) === false) { finish(); out = null; me.anchor = CAR; return; }
     if (!floor.isConnected) return;
     me.flame = true;
     flying = true;
   }
   me.aimTarget = () => { const r = room(); return { x: r.left + r.width * 0.45, y: r.top + r.height * 0.55 }; };
-  if (Math.random() < 0.6) say(['stand back', 'big one', 'all at once', 'hold on'][(Math.random() * 4) | 0], 1.1);
-  await loadGun(0.8);
-  if (!floor.isConnected) { me.aimTarget = null; return; }
+  // a small room is a quick spray from the printer; a big one gets the big gun
+  const big = items.length >= 5;
+  if (big) {
+    if (Math.random() < 0.6) say(['stand back', 'big one', 'all at once', 'hold on'][(Math.random() * 4) | 0], 1.1);
+    await loadGun(0.8);
+  }
+  if (!floor.isConnected) { holster(true); me.aimTarget = null; return; }
   if (!visible(floor)) finish();
   else {
     // everything builds outward from where he stands, as the shot reaches it
     const from = { x: me.x, y: me.y - 10 * SCALE };
     await Promise.all([
-      blast(room, 0.5),
+      big ? blast(room, 0.5) : fire(room, 0.6),
       ...items.map((el) => {
         const r = el.getBoundingClientRect();
         const d = Math.hypot(r.left + r.width / 2 - from.x, r.top + r.height / 2 - from.y);
-        return buildIn(el, { dur: 0.55, delay: 0.05 + d / 2600 });
+        return buildIn(el, { dur: 0.55, delay: 0.05 + d / (big ? 2600 : 1800) });
       }),
     ]);
   }
@@ -329,7 +351,7 @@ async function buildFloor(floor) {
   me.aimTarget = null;
   if (flying) {
     me.flame = false;
-    if (floor.isConnected && visible(floor)) await hop(doorAt(floor), { height: 20 });
+    if (floor.isConnected && visible(floor) && (await hop(doorAt(floor), { height: 20, until: () => !visible(floor) })) === false) { out = null; me.anchor = CAR; return; }
   }
   // done: back to the doors and into the car
   if (floor.isConnected) await board();

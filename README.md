@@ -2,7 +2,7 @@
 
 Live at **https://lostsaf.github.io/** (add `?skip` to a link to open straight into the building).
 
-The portfolio is a building. It starts as a black lacquer screen; click and it shatters into pixels, little Me hoovers them up as ink, builds the roof sign out of them, raises the tower, and rides the elevator down. On each floor you reach he steps out, loads a big gun, and builds the whole room in one blast.
+The portfolio is a building. It starts as a black lacquer screen; click and it shatters into pixels, little Me hoovers them up as ink, paints the blank sky in with one shot of his big gun, builds the roof sign out of them, raises the tower, and rides the elevator down. On each floor you reach he steps out and builds the room: a quick spray from his printer for a small room, the big gun for a big one.
 
 Behind the building is a pixel sky that follows the day and night dial: mountains that rise as you go down, soil under the street, and things living in it all: birds (bats after dark), a long dragon, a saucer with someone in it, a one eyed flapper, a monster behind the hills and a worm in the dirt. Click them.
 

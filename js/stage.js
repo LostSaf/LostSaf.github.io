@@ -116,6 +116,9 @@ export async function hop(target, o = {}) {
   me.moving++;
   const ep = epoch;
   const a = { x: me.x, y: me.y };
+  // taking off from something on the page (a floor, the lift): the start scrolls with it
+  const from = me.anchor, onPage = !!from && !from.home && !(from.x !== undefined && !from.el);
+  const sy0 = scrollY;
   const b0 = resolve(target);
   const dist = Math.hypot(b0.x - a.x, b0.y - a.y);
   const dur = o.dur ?? Math.min(1.05, Math.max(0.42, 0.32 + dist / 1500));
@@ -125,15 +128,20 @@ export async function hop(target, o = {}) {
   me.flame = dist > 140;
   me.look = -0.2;
   sfx.jump();
+  // o.until: give up the hop as soon as this says so (its target has gone off screen)
+  let gaveUp = false;
   await tween(dur, (t) => {
     if (ep !== epoch) return;
+    if (o.until && o.until()) { gaveUp = true; return false; }
     const b = resolve(target);
     const e = ease.sine(t);
+    const ay = a.y - (onPage ? scrollY - sy0 : 0);
     me.x = a.x + (b.x - a.x) * e;
-    me.y = a.y + (b.y - a.y) * e - height * 4 * t * (1 - t);
+    me.y = ay + (b.y - ay) * e - height * 4 * t * (1 - t);
     me.pose = 'jump';
   });
   if (ep !== epoch) return; // interrupt() already reset the count
+  if (gaveUp) { me.pose = 'idle'; me.flame = false; me.moving--; return false; }
   me.anchor = target;
   me.pose = 'idle';
   me.flame = false;
@@ -300,8 +308,8 @@ function frame(now) {
 
   for (const tw of tweens) {
     const t = Math.min(1, (now - tw.t0) / tw.dur);
-    tw.fn(tw.ease(t));
-    if (t >= 1) { tweens.delete(tw); tw.res(); }
+    const more = tw.fn(tw.ease(t));      // returning false ends a tween early
+    if (t >= 1 || more === false) { tweens.delete(tw); tw.res(); }
   }
 
   if (me.anchor && !me.moving) {

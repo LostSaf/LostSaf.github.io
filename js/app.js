@@ -12,7 +12,7 @@ import { landingShow, watchFloors, stopWatching, buildAll, carAnchor, mountLift,
 import { me, show, hop, say, tween, setRoller, interrupt, reduced, SCALE, ease } from './stage.js';
 import { setOutfit, outfit, compose, onOutfit } from './sprite.js';
 import { sfx, unlockSound, sound } from './sfx.js';
-import { setSky } from './sky.js';
+import { setSky, blankSky } from './sky.js';
 
 const view = document.getElementById('view');
 const next = document.getElementById('next');
@@ -574,6 +574,8 @@ document.addEventListener('keydown', unlockSound, { once: true });
     return;
   }
 
+  // the shatter reveals blank paper; little Me paints the sky in during the show
+  if (route.name === 'home') blankSky();
   const intro = await runIntro({ reduced, onBreak: () => { unlockSound(); sfx.shatter(); } });
   sessionStorage.setItem('sm-intro', '1');
   document.body.classList.remove('is-intro', 'is-breaking');
