@@ -948,3 +948,165 @@ body.is-intro .panel { display: none; }
 
 .key:disabled { opacity: .45; cursor: default; box-shadow: 0 2px 0 var(--ink); }
 .key:disabled:hover { background: var(--paper); }
+
+/* ==========================================================================
+   The furniture: every room furnished for what happens in it, each with
+   something hidden to find (js/app.js, mountEggs)
+   ========================================================================== */
+.decor { position: absolute; top: 0; bottom: 0; left: 0; right: var(--shaft); z-index: 3; pointer-events: none; --shade: var(--accent); }
+.decor > * { position: absolute; }
+.egg { pointer-events: auto; cursor: pointer; background: none; border: 0; padding: 0; font: inherit; color: inherit; }
+.egg:focus-visible { outline: 3px solid var(--neon); outline-offset: 4px; }
+
+/* pendant lamps, glowing more after dark */
+.pendant { top: 0; left: calc(var(--x) * 100%); width: 46px; height: 64px; margin-left: -23px; }
+.pendant__cord { position: absolute; left: 50%; top: 0; width: 3px; height: 34px; margin-left: -1.5px; background: var(--ink); }
+.pendant__shade { position: absolute; left: 0; right: 0; top: 32px; height: 24px; background: var(--shade); border: 3px solid var(--ink); border-radius: 22px 22px 3px 3px; box-shadow: inset -7px 0 0 rgba(0, 0, 0, .18); }
+.pendant__shade::after { content: ""; position: absolute; left: 50%; bottom: -12px; width: 16px; height: 9px; margin-left: -8px; background: #fff6c8; border: 3px solid var(--ink); border-top: 0; border-radius: 0 0 9px 9px; box-shadow: 0 2px calc(4px + var(--night) * 18px) #ffe9a0; }
+.pendant--cage .pendant__shade { background: repeating-linear-gradient(90deg, transparent 0 7px, var(--ink) 7px 10px), #ffe9a0; border-radius: 16px 16px 12px 12px; height: 28px; box-shadow: 0 0 calc(4px + var(--night) * 18px) #ffe9a0; }
+
+/* a potted plant */
+.plant { right: 26px; bottom: var(--ground); width: 66px; height: 108px; }
+.plant::before { content: ""; position: absolute; left: 13px; right: 13px; bottom: 0; height: 34px; background: linear-gradient(90deg, #c4673f 68%, #a5532f 68%); border: 3px solid var(--ink); border-radius: 2px 2px 10px 10px; z-index: 1; }
+.plant::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: 30px; height: 10px; background: #d97b4f; border: 3px solid var(--ink); z-index: 2; }
+.plant i { position: absolute; left: 50%; bottom: 36px; width: 22px; height: 48px; margin-left: -11px; background: linear-gradient(90deg, #3a9d4f 50%, #2f7e40 50%); border: 3px solid var(--ink); border-radius: 50%; transform-origin: 50% 100%; animation: leaf 4s ease-in-out infinite alternate; }
+.plant i:nth-child(1) { rotate: -52deg; height: 40px; }
+.plant i:nth-child(2) { rotate: -25deg; height: 54px; animation-delay: -1s; }
+.plant i:nth-child(3) { height: 62px; animation-delay: -2s; }
+.plant i:nth-child(4) { rotate: 25deg; height: 54px; animation-delay: -3s; }
+.plant i:nth-child(5) { rotate: 52deg; height: 40px; animation-delay: -1.5s; }
+@keyframes leaf { to { transform: rotate(4deg); } }
+
+/* studio: a neon sign that buzzes; click to switch it */
+.neon { right: 30px; top: 88px; padding: 10px 14px 7px; font: 400 30px/1 var(--f-sign); letter-spacing: .06em; color: #ff4fa3; background: #1d1424; border: 3px solid var(--ink); border-radius: 10px; box-shadow: 0 0 0 4px #3a2a40, 0 6px 0 4px var(--ink); text-shadow: 0 0 6px #ff4fa3, 0 0 16px #ff4fa3; animation: buzz 7s steps(1) infinite; }
+@keyframes buzz { 0%, 91%, 95%, 100% { opacity: 1; } 93% { opacity: .4; } }
+.neon.is-off { color: #4d2c40; text-shadow: none; animation: none; }
+
+/* lab: a fluorescent tube, and a server rack that reboots */
+.tube { left: 64%; top: 12px; width: 180px; height: 14px; margin-left: -90px; background: #f6f9ff; border: 3px solid var(--ink); border-radius: 8px; box-shadow: 0 0 calc(6px + var(--night) * 22px) #dfe9ff; animation: tube 11s steps(1) infinite; }
+.tube::before, .tube::after { content: ""; position: absolute; top: -15px; width: 3px; height: 12px; background: var(--ink); }
+.tube::before { left: 22px; }
+.tube::after { right: 22px; }
+@keyframes tube { 0%, 96%, 98%, 100% { opacity: 1; } 97% { opacity: .3; } }
+.rack { right: 30px; bottom: var(--ground); width: 78px; height: 158px; display: grid; grid-template-columns: repeat(3, 1fr); align-content: end; justify-items: center; gap: 9px 4px; padding: 0 10px 14px; background: repeating-linear-gradient(#34313d 0 22px, #2a2731 22px 24px); border: 3px solid var(--ink); border-radius: 4px; box-shadow: inset 0 0 0 4px #403c4a; }
+.rack i { display: block; width: 12px; height: 7px; background: #3df07a; border: 2px solid var(--ink); animation: led 1.3s steps(1) infinite; }
+.rack i:nth-of-type(3n) { background: #ffcf3f; animation-duration: 2.1s; }
+.rack i:nth-of-type(4n) { animation-duration: .8s; animation-delay: -.3s; }
+.rack i:nth-of-type(5n) { background: #3ff0e0; animation-duration: 1.7s; }
+@keyframes led { 50% { opacity: .25; } }
+.rack__screen { position: absolute; left: 9px; right: 9px; top: 10px; height: 20px; background: #0c1a12; color: #3df07a; border: 2px solid var(--ink); font: 400 13px/16px var(--f-mono); text-align: center; }
+.rack.is-busy i { background: #ff4fa3; animation: led .14s steps(1) infinite; }
+
+/* arcade: chasing bulbs, and a change machine that counts your credits */
+.bulbline { left: 1%; right: 1%; top: 0; height: 18px;
+  background:
+    linear-gradient(var(--ink) 0 0) 0 2px / 100% 3px no-repeat,
+    radial-gradient(circle, #ff4fa3 0 5px, var(--ink) 5px 7.5px, transparent 8px) 0 0 / 90px 18px repeat-x,
+    radial-gradient(circle, #ffcf3f 0 5px, var(--ink) 5px 7.5px, transparent 8px) 30px 0 / 90px 18px repeat-x,
+    radial-gradient(circle, #3ff0e0 0 5px, var(--ink) 5px 7.5px, transparent 8px) 60px 0 / 90px 18px repeat-x;
+  filter: drop-shadow(0 0 calc(2px + var(--night) * 6px) rgba(255, 220, 160, .8));
+  animation: chase 1.2s steps(3) infinite; }
+@keyframes chase { to { background-position: 0 2px, 90px 0, 120px 0, 150px 0; } }
+.coins { right: 30px; bottom: var(--ground); width: 98px; height: 154px; display: block; background: linear-gradient(90deg, #c8202f 80%, #96161f 80%); border: 3px solid var(--ink); border-radius: 10px 10px 4px 4px; }
+.coins__top { position: absolute; left: 8px; right: 8px; top: 10px; padding: 4px 0 2px; background: #ffcf3f; border: 3px solid var(--ink); font: 400 17px/1 var(--f-sign); color: var(--ink); text-align: center; }
+.coins__slot { position: absolute; left: 50%; top: 52px; width: 10px; height: 26px; margin-left: -5px; background: #1b1a22; border: 3px solid #f0cc6c; border-radius: 3px; }
+.coins__count { position: absolute; left: 8px; right: 8px; bottom: 36px; padding: 4px 0 2px; background: #120c1c; color: #ff4fa3; border: 3px solid var(--ink); font: 400 15px/1 var(--f-sign); text-align: center; text-shadow: 0 0 6px #ff4fa3; }
+.coins::after { content: ""; position: absolute; left: 24px; right: 24px; bottom: 8px; height: 16px; background: #1b1a22; border: 3px solid #f0cc6c; border-radius: 0 0 8px 8px; }
+.coins__coin { position: absolute; left: 50%; top: 44px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: #ffcf3f; border: 2px solid var(--ink); opacity: 0; z-index: 1; }
+.coins.is-drop .coins__coin { animation: coin .6s steps(6) forwards; }
+@keyframes coin { 0% { opacity: 1; transform: none; } 99% { opacity: 1; transform: translateY(66px); } 100% { opacity: 0; transform: translateY(66px); } }
+
+/* study: a wall clock on your time, and a bookshelf with a book that is really a lever */
+.clock { right: 70px; top: 64px; width: 56px; height: 56px; border-radius: 50%; background: radial-gradient(circle, var(--ink) 0 3px, transparent 4px), #fbfaf6; border: 4px solid var(--ink); box-shadow: 0 0 0 4px #b98256, 0 6px 0 4px var(--ink); }
+.clock i { position: absolute; left: 50%; bottom: 50%; background: var(--ink); transform-origin: 50% 100%; border-radius: 2px; }
+.clock__h { width: 4px; height: 13px; margin-left: -2px; rotate: calc(var(--h, 0) * 30deg + var(--m, 0) * .5deg); }
+.clock__m { width: 3px; height: 20px; margin-left: -1.5px; rotate: calc(var(--m, 0) * 6deg); }
+.books { right: 26px; top: 150px; width: 170px; height: 62px; display: flex; align-items: flex-end; gap: 2px; padding: 0 10px; border-bottom: 10px solid #8a5a36; box-shadow: 0 3px 0 var(--ink); }
+.books > i, .book { display: block; flex: none; width: 19px; height: var(--h); background: linear-gradient(transparent 0 7px, rgba(255, 255, 255, .35) 7px 10px, transparent 10px), var(--c); border: 3px solid var(--ink); border-bottom: 0; }
+.book { position: relative; transform-origin: 0 100%; transition: rotate .35s var(--ease); z-index: 1; }
+.book:hover { rotate: -6deg; }
+.books.is-open .book { rotate: -26deg; }
+.books__cat { position: absolute; right: 18px; bottom: 0; width: 34px; height: 24px; background: radial-gradient(circle at 32% 58%, #a7f0d0 0 3px, transparent 3.5px), radial-gradient(circle at 68% 58%, #a7f0d0 0 3px, transparent 3.5px), #1b1a22; border-radius: 45% 45% 20% 20%; opacity: 0; transform: translateY(16px); transition: opacity .3s, transform .4s var(--ease); }
+.books__cat::before, .books__cat::after { content: ""; position: absolute; top: -6px; width: 10px; height: 10px; background: #1b1a22; rotate: 45deg; }
+.books__cat::before { left: 3px; }
+.books__cat::after { right: 3px; }
+.books.is-open .books__cat { opacity: 1; transform: none; }
+
+/* gifts: roses on a side table; they drop petals */
+.roses { right: 6px; bottom: var(--ground); width: 64px; height: 152px; }
+.roses__table { position: absolute; left: 0; right: 0; bottom: 0; height: 62px; border-top: 10px solid #b98256; box-shadow: 0 -3px 0 var(--ink); background: linear-gradient(90deg, transparent 10px, var(--ink) 10px 17px, transparent 17px calc(100% - 17px), var(--ink) calc(100% - 17px) calc(100% - 10px), transparent 0); }
+.roses__vase { position: absolute; left: 50%; bottom: 62px; width: 34px; height: 40px; margin-left: -17px; background: linear-gradient(90deg, #b9ecf5 60%, #93d4e2 60%); border: 3px solid var(--ink); border-radius: 6px 6px 14px 14px; }
+.roses__vase i { position: absolute; bottom: 100%; left: 50%; width: 3px; height: 34px; margin-left: -1.5px; background: #2f7e40; transform-origin: 50% 100%; }
+.roses__vase i::after { content: ""; position: absolute; top: -13px; left: -8px; width: 19px; height: 17px; background: radial-gradient(circle at 40% 40%, #ff7e9a 0 3px, #d6224a 4px); border: 3px solid var(--ink); border-radius: 50%; }
+.roses__vase i:nth-child(1) { rotate: -18deg; }
+.roses__vase i:nth-child(2) { height: 44px; }
+.roses__vase i:nth-child(3) { rotate: 18deg; }
+.petal { position: absolute; left: 50%; bottom: 138px; width: 9px; height: 7px; background: #e0284f; border: 2px solid var(--ink); border-radius: 60% 10% 60% 10%; animation: petal 1.9s ease-in forwards; }
+@keyframes petal { to { transform: translate(var(--dx), 128px) rotate(var(--r)); opacity: 0; } }
+
+/* atelier: a chandelier, and a dress form whose dress changes when you click it */
+.chandelier { left: 76%; top: 0; width: 120px; height: 70px; margin-left: -60px; }
+.chandelier::before { content: ""; position: absolute; left: 50%; top: 0; width: 4px; height: 30px; margin-left: -2px; background: repeating-linear-gradient(#f0cc6c 0 4px, var(--ink) 4px 6px); }
+.chandelier::after { content: ""; position: absolute; left: 6px; right: 6px; top: 40px; height: 13px; background: #f0cc6c; border: 3px solid var(--ink); border-radius: 0 0 40px 40px; }
+.chandelier i { position: absolute; top: 26px; width: 9px; height: 16px; background: #fbfaf6; border: 2px solid var(--ink); }
+.chandelier i::before { content: ""; position: absolute; left: 0; top: -11px; width: 5px; height: 8px; background: #ffcf3f; border-radius: 50% 50% 40% 40%; box-shadow: 0 0 calc(3px + var(--night) * 12px) #ffcf3f; animation: flame .45s steps(2) infinite; }
+@keyframes flame { 50% { transform: scaleY(.75) translateY(2px); } }
+.chandelier i:nth-child(1) { left: 14px; }
+.chandelier i:nth-child(2) { left: 55px; top: 20px; }
+.chandelier i:nth-child(3) { left: 96px; }
+.dressform { right: 44px; bottom: var(--ground); width: 84px; height: 192px; --dress: #ff4fa3; }
+.dressform__body { position: absolute; left: 50%; top: 16px; width: 54px; height: 64px; margin-left: -27px; background: #efe1c8; border: 3px solid var(--ink); border-radius: 40% 40% 30% 30% / 30% 30% 50% 50%; }
+.dressform__body::before { content: ""; position: absolute; left: 50%; top: -15px; width: 14px; height: 12px; margin-left: -7px; background: #8a5a36; border: 3px solid var(--ink); border-radius: 4px 4px 0 0; }
+.dressform__skirt { position: absolute; left: 50%; top: 56px; width: 80px; height: 70px; margin-left: -40px; background: var(--dress); border: 3px solid var(--ink); border-radius: 44% 44% 6px 6px / 26% 26% 6px 6px; box-shadow: inset -9px 0 0 rgba(0, 0, 0, .16); transition: background .3s; }
+.dressform__skirt::before { content: ""; position: absolute; left: 8px; right: 8px; top: 8px; height: 6px; background: rgba(255, 255, 255, .45); border-radius: 3px; }
+.dressform__pole { position: absolute; left: 50%; top: 126px; width: 7px; height: 52px; margin-left: -3.5px; background: #8a5a36; border: 2px solid var(--ink); }
+.dressform__pole::after { content: ""; position: absolute; left: -24px; right: -24px; bottom: -8px; height: 9px; background: #8a5a36; border: 2px solid var(--ink); border-radius: 4px; }
+
+/* workshop: a pegboard of tools; the hammer swings */
+.pegboard { right: 22px; top: 96px; width: 172px; height: 112px; background: radial-gradient(circle, rgba(27, 26, 34, .45) 0 2px, transparent 2.5px) 0 0 / 14px 14px, #c9a77a; border: 3px solid var(--ink); box-shadow: 0 5px 0 rgba(0, 0, 0, .25); }
+.hammer { position: absolute; left: 26px; top: 20px; width: 12px; height: 76px; background: #b98256; border: 3px solid var(--ink); transform-origin: 50% 0; }
+.hammer::before { content: ""; position: absolute; left: -16px; top: -6px; width: 38px; height: 16px; background: #8e98a6; border: 3px solid var(--ink); border-radius: 3px; }
+.hammer.is-swing { animation: swing .8s ease-in-out; }
+@keyframes swing { 25% { rotate: 26deg; } 60% { rotate: -16deg; } 100% { rotate: 0deg; } }
+.wrench { position: absolute; left: 76px; top: 22px; width: 12px; height: 74px; background: #aab3c0; border: 3px solid var(--ink); border-radius: 6px; }
+.wrench::before { content: ""; position: absolute; left: -11px; top: -14px; width: 28px; height: 22px; border-radius: 50%; background: radial-gradient(circle at 50% 0, #c9a77a 0 7px, #aab3c0 7.5px); border: 3px solid var(--ink); }
+.saw { position: absolute; left: 116px; top: 16px; width: 38px; height: 78px; background: linear-gradient(90deg, #d8dde4 80%, #b9c0c9 80%); border: 3px solid var(--ink); border-radius: 0 0 6px 2px; }
+.saw::before { content: ""; position: absolute; left: 6px; top: -14px; width: 22px; height: 16px; background: #c4673f; border: 3px solid var(--ink); border-radius: 8px 8px 0 0; }
+.saw::after { content: ""; position: absolute; left: -7px; top: 6px; bottom: 6px; width: 6px; background: repeating-linear-gradient(transparent 0 3px, var(--ink) 3px 6px); }
+
+/* mailroom: a brass letter slot that slides you a letter */
+.slot { right: 30px; top: 92px; width: 170px; }
+.slot__plate { display: block; width: 100%; padding: 12px 0 22px; background: linear-gradient(#f4d77e, #c99a3e); border: 3px solid var(--ink); border-radius: 6px; font: 400 18px/1 var(--f-sign); color: var(--ink); letter-spacing: .1em; position: relative; z-index: 1; }
+.slot__plate::after { content: ""; position: absolute; left: 22px; right: 22px; bottom: 9px; height: 8px; background: var(--ink); border-radius: 3px; }
+.slot__letter { position: absolute; left: 20px; right: 20px; top: 34px; padding: 10px 10px 8px; background: #fbfaf6; border: 3px solid var(--ink); color: var(--ink); text-decoration: none; font: 400 12.5px/1.35 var(--f-text); transform: translateY(-12px); opacity: 0; pointer-events: none; transition: transform .5s steps(6, end), opacity .1s; }
+.slot__letter b { display: block; margin-top: 4px; font: 400 18px/1 var(--f-sign); color: var(--brick); }
+.slot.is-out .slot__letter { transform: translateY(26px); opacity: 1; pointer-events: auto; }
+
+/* the roof: a pigeon on the parapet, which flies off when you bother it */
+.pigeon { position: absolute; left: 22%; bottom: calc(100% + 6px); width: 36px; height: 28px; pointer-events: auto; }
+.pigeon i { position: absolute; left: 2px; bottom: 7px; width: 28px; height: 17px; background: linear-gradient(#a3abb5 50%, #8e98a6 50%); border: 3px solid var(--ink); border-radius: 60% 40% 50% 50%; animation: peck 6s steps(1) infinite; }
+.pigeon i::before { content: ""; position: absolute; right: -9px; top: -12px; width: 15px; height: 15px; background: #7b8494; border: 3px solid var(--ink); border-radius: 50%; box-shadow: inset -4px -3px 0 #5f9f8c; }
+.pigeon i::after { content: ""; position: absolute; left: -8px; top: 3px; width: 12px; height: 8px; background: #6f7886; border: 3px solid var(--ink); border-radius: 2px 0 0 6px; }
+.pigeon::before { content: ""; position: absolute; left: 11px; bottom: 0; width: 9px; height: 7px; border-left: 3px solid #e7838f; border-right: 3px solid #e7838f; }
+.pigeon::after { content: ""; position: absolute; right: -13px; top: -5px; width: 7px; height: 4px; background: #e0a040; border: 2px solid var(--ink); }
+@keyframes peck { 0%, 88%, 94%, 100% { transform: none; } 90% { transform: rotate(10deg) translateY(2px); } }
+.pigeon.is-flying { animation: flyoff 1.4s ease-in forwards; }
+.pigeon.is-back { animation: flyin 1s ease-out; }
+@keyframes flyoff { to { transform: translate(300px, -260px) scale(.6); opacity: 0; } }
+@keyframes flyin { from { transform: translate(-260px, -200px) scale(.6); opacity: 0; } }
+
+/* how many secrets you have found, on the elevator panel */
+.panel__eggs { display: block; margin: 4px auto 0; font: 400 13px/1 var(--f-sign); color: var(--ink); text-align: center; white-space: nowrap; }
+.panel__eggs::before { content: ""; display: inline-block; width: 8px; height: 10px; margin-right: 3px; vertical-align: -1px; background: var(--sun); border: 2px solid var(--ink); border-radius: 50% 50% 45% 45% / 60% 60% 40% 40%; }
+
+/* the Konami code: party mode */
+.is-party .pendant__shade, .is-party .bulbline, .is-party .lights, .is-party .neon, .is-party .tube, .is-party .sign__bulbs::before { animation: party .5s steps(4) infinite; }
+@keyframes party { to { filter: hue-rotate(360deg) saturate(2); } }
+
+/* on a wide screen the skills board gives the tools a wall of their own */
+@media (min-width: 1100px) { .room--workshop .board { max-width: calc(100% - 214px); } }
+@media (max-width: 1099px) { .pegboard { display: none; } }
+@media (max-width: 860px) { .decor { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .plant i, .neon, .tube, .rack i, .bulbline, .pigeon i, .chandelier i::before, .is-party * { animation: none !important; }
+}

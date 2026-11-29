@@ -6,6 +6,8 @@ The portfolio is a building. It starts as a black lacquer screen; click and it s
 
 Behind the building is a pixel sky that follows the day and night dial: mountains that rise as you go down, soil under the street, and things living in it all: birds (bats after dark), a long dragon, a saucer with someone in it, a one eyed flapper, a monster behind the hills and a worm in the dirt. Click them.
 
+Every room is furnished for what happens in it, and each hides something to find, as does the roof. There are ten secrets in all, counted on the elevator panel once you find the first.
+
 | Floor | What is in it |
 | --- | --- |
 | Roof | The sign, a short pitch with contact links, and a water tank with a day and night dial (the rooms follow your local time; drag it to change) |

@@ -72,7 +72,7 @@ function roof() {
         <div class="tank__legs"></div>
       </div>
     </div>
-    <div class="parapet" aria-hidden="true" ${W}></div>
+    <div class="parapet" ${W}><button class="egg pigeon" type="button" data-egg="pigeon" aria-label="A pigeon on the roof"><i></i></button></div>
   </header>`;
 }
 
@@ -178,11 +178,40 @@ const ROOMS = {
     <div class="shelf" ${W}><b>On the shelf</b>${archive.map((a) => `<a href="${esc(a.href)}" target="_blank" rel="noopener"><span>${esc(a.title)}</span><small>${esc(a.year)}. ${esc(a.text)}</small></a>`).join('')}</div>`,
 };
 
+// ---------------------------------------------------------------- the furniture
+// Every room is furnished for what happens in it, and each hides one thing to find.
+const pendant = (left, kind = '') => `<span class="pendant ${kind} lampglow" style="--x:${left}" aria-hidden="true"><i class="pendant__cord"></i><i class="pendant__shade"></i></span>`;
+const plant = () => `<span class="plant prop" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>`;
+const DECOR = {
+  studio: () => `${pendant(0.7)}${pendant(0.86)}
+    <button class="egg neon prop" type="button" data-egg="neon" aria-label="A neon sign. Click to switch it">OPEN LATE</button>
+    ${plant()}`,
+  lab: () => `<span class="tube" aria-hidden="true"></span>
+    <button class="egg rack prop" type="button" data-egg="rack" aria-label="A server rack. Click to reboot it">
+      <span class="rack__screen">OK</span>${'<i></i>'.repeat(12)}</button>`,
+  arcade: () => `<span class="bulbline" aria-hidden="true"></span>
+    <button class="egg coins prop" type="button" data-egg="coins" aria-label="A change machine. Click for a credit">
+      <span class="coins__top">CHANGE</span><span class="coins__slot"></span><span class="coins__count">CREDIT 00</span><i class="coins__coin"></i></button>`,
+  study: () => `<span class="clock prop" aria-hidden="true"><i class="clock__h"></i><i class="clock__m"></i></span>
+    <span class="books prop">
+      <i style="--c:#b8462f;--h:46px"></i><i style="--c:#2b44e0;--h:40px"></i><i style="--c:#ffcf3f;--h:50px"></i><i style="--c:#3a9d4f;--h:36px"></i>
+      <button class="egg book" type="button" data-egg="book" aria-label="A book that sticks out a little" style="--c:#8e5bd6;--h:48px"></button>
+      <i style="--c:#ff4fa3;--h:42px"></i><span class="books__cat" aria-hidden="true"></span></span>`,
+  gifts: () => `<span class="roses prop"><button class="egg roses__vase" type="button" data-egg="roses" aria-label="A vase of roses"><i></i><i></i><i></i></button><span class="roses__table" aria-hidden="true"></span></span>`,
+  atelier: () => `<span class="chandelier" aria-hidden="true"><i></i><i></i><i></i></span>
+    <button class="egg dressform prop" type="button" data-egg="dress" aria-label="A dress form. Click to change the dress"><i class="dressform__body"></i><i class="dressform__skirt"></i><i class="dressform__pole"></i></button>`,
+  workshop: () => `${pendant(0.92, 'pendant--cage')}
+    <span class="pegboard prop"><button class="egg hammer" type="button" data-egg="hammer" aria-label="A hammer on the pegboard"></button><i class="wrench" aria-hidden="true"></i><i class="saw" aria-hidden="true"></i></span>`,
+  mailroom: () => `${pendant(0.56)}
+    <span class="slot prop"><button class="egg slot__plate" type="button" data-egg="letter" aria-label="A letter slot">LETTERS</button><a class="slot__letter" href="mailto:${esc(site.email)}" tabindex="-1">You found the back door.<b>Write to me</b></a></span>`,
+};
+
 function floorHTML(f) {
   return `
   <section class="floor" id="${f.id}" data-floor="${f.id}" aria-labelledby="h-${f.id}">
     <div class="floor__head" ${W}><span class="floor__no" aria-hidden="true">${esc(f.no)}</span><h2 class="floor__name" id="h-${f.id}">${esc(f.name)}</h2><p class="floor__blurb">${esc(f.blurb)}</p></div>
     <div class="room room--${f.id}">${ROOMS[f.id](f)}</div>
+    ${DECOR[f.id] ? `<div class="decor decor--${f.id}">${DECOR[f.id]()}</div>` : ''}
     <div class="floor__ground" aria-hidden="true"></div>
     <div class="floor__door" aria-hidden="true"></div>
   </section>`;
@@ -296,7 +325,8 @@ export function panelHTML() {
   return `<span class="panel__screen" aria-hidden="true">R</span>
     <button type="button" data-go="roof" aria-label="Roof"><span>Roof</span>R</button>
     ${floors.map((f) => `<button type="button" data-go="${f.id}" aria-label="Floor ${esc(f.no)}, ${esc(f.name)}"><span>${esc(f.name)}</span>${esc(f.no)}</button>`).join('')}
-    <button type="button" class="panel__small" data-sound aria-pressed="true" aria-label="Sound">SND</button>`;
+    <button type="button" class="panel__small" data-sound aria-pressed="true" aria-label="Sound">SND</button>
+    <span class="panel__eggs" hidden title="Secrets found"></span>`;
 }
 
 export { bySlug };

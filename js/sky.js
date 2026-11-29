@@ -653,6 +653,12 @@ function frame(now) {
   if (paint.p < 1) { drawPaint(); hits = []; }
 }
 
+// the Konami code calls the dragon: now, or a fire and a loop if it is already about
+export function summonDragon() {
+  if (dragon) { dragon.fire = 1.4; if (dragon.loop <= 0) dragon.loop = LOOP; }
+  else dragonAt = T;
+}
+
 export function setSky(isHome) {
   on = isHome;
   document.body.classList.toggle('is-home', isHome);

@@ -12,7 +12,7 @@ import { landingShow, watchFloors, stopWatching, buildAll, carAnchor, mountLift,
 import { me, show, hop, say, tween, setRoller, interrupt, reduced, SCALE, ease } from './stage.js';
 import { setOutfit, outfit, compose, onOutfit } from './sprite.js';
 import { sfx, unlockSound, sound } from './sfx.js';
-import { setSky, blankSky } from './sky.js';
+import { setSky, blankSky, summonDragon } from './sky.js';
 
 const view = document.getElementById('view');
 const next = document.getElementById('next');
@@ -122,6 +122,9 @@ function mountHome(root) {
 
   // the roof sign is a marquee: "Now showing" flips through what I do
   offs.push(mountMarquee(root.querySelector('.sign__flip')));
+
+  // the furniture, and the secrets hidden in it
+  offs.push(mountEggs(root));
 
   // day and night
   offs.push(mountDial(root.querySelector('.dial')));
@@ -283,6 +286,111 @@ function closeShoot() {
   document.documentElement.style.overflow = '';
   if (back && back.isConnected) back.focus({ preventScroll: true });
 }
+
+// ----------------------------------------------------------------- secrets
+// One hidden thing on every floor, a pigeon on the roof, and the Konami code.
+// What you have found is kept in this browser and counted on the elevator panel.
+const EGGS = ['neon', 'rack', 'coins', 'book', 'roses', 'dress', 'hammer', 'letter', 'pigeon', 'konami'];
+const found = new Set((() => { try { return JSON.parse(localStorage.getItem('sm-eggs') || '[]'); } catch { return []; } })());
+function showEggs() {
+  const b = panel.querySelector('.panel__eggs');
+  if (!b) return;
+  b.hidden = found.size === 0;
+  b.textContent = `${found.size}/${EGGS.length}`;
+}
+// returns true the first time a secret is found
+function eggFound(name) {
+  if (!EGGS.includes(name) || found.has(name)) return false;
+  found.add(name);
+  try { localStorage.setItem('sm-eggs', JSON.stringify([...found])); } catch {}
+  showEggs();
+  sfx.ding();
+  if (me.visible) say(found.size === EGGS.length ? 'you found them all!' : `secret ${found.size} of ${EGGS.length}`, 1.8);
+  return true;
+}
+
+function mountEggs(root) {
+  const timers = [];
+  const later = (fn, ms) => timers.push(setTimeout(fn, ms));
+  const restart = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
+  const DRESSES = ['#ff4fa3', '#2b44e0', '#ffcf3f', '#1b1a22', '#3a9d4f', '#efe7d4', '#c8202f'];
+  let credits = 0, dress = 0;
+  const act = {
+    neon: (b) => { b.classList.toggle('is-off'); sfx.click(); },
+    rack: (b) => {
+      if (b.classList.contains('is-busy')) return;
+      const s = b.querySelector('.rack__screen');
+      b.classList.add('is-busy'); s.textContent = 'BOOT';
+      [0, 160, 320, 480].forEach((t) => later(() => sfx.blip(), t));
+      later(() => { b.classList.remove('is-busy'); s.textContent = 'OK'; }, 1500);
+    },
+    coins: (b) => {
+      credits++;
+      b.querySelector('.coins__count').textContent = credits >= 25 ? 'HIGH ROLLER' : `CREDIT ${String(credits).padStart(2, '0')}`;
+      restart(b, 'is-drop'); sfx.click(); later(() => sfx.ding(), 520);
+    },
+    book: (b) => { b.closest('.books').classList.toggle('is-open'); sfx.blip(); return 'mrrp?'; },
+    roses: (b) => {
+      const wrap = b.closest('.roses');
+      for (let i = 0; i < 9; i++) {
+        const p = document.createElement('i');
+        p.className = 'petal';
+        p.style.setProperty('--dx', `${(Math.random() - 0.5) * 90}px`);
+        p.style.setProperty('--r', `${(Math.random() - 0.5) * 540}deg`);
+        p.style.animationDelay = `${i * 0.06}s`;
+        wrap.appendChild(p);
+        later(() => p.remove(), 2500);
+      }
+      sfx.blip();
+    },
+    dress: (b) => { dress = (dress + 1) % DRESSES.length; b.style.setProperty('--dress', DRESSES[dress]); sfx.blip(); return 'new look'; },
+    hammer: (b) => { restart(b, 'is-swing'); later(() => sfx.land(), 220); },
+    letter: (b) => {
+      const s = b.closest('.slot');
+      const out = s.classList.toggle('is-out');
+      s.querySelector('.slot__letter').tabIndex = out ? 0 : -1;
+      sfx.blip();
+    },
+    pigeon: (b) => {
+      if (b.classList.contains('is-flying')) return;
+      b.classList.add('is-flying'); sfx.jump();
+      later(() => { b.classList.remove('is-flying'); b.classList.add('is-back'); later(() => b.classList.remove('is-back'), 1100); }, 9000);
+    },
+  };
+  const onClick = (e) => {
+    const b = e.target.closest('[data-egg]');
+    if (!b || !root.contains(b)) return;
+    const line = act[b.dataset.egg]?.(b);
+    if (!eggFound(b.dataset.egg) && line && me.visible) say(line, 1.2);
+  };
+  root.addEventListener('click', onClick);
+  // the study clock keeps your time
+  const clock = root.querySelector('.clock');
+  const tick = () => { if (!clock) return; const d = new Date(); clock.style.setProperty('--h', d.getHours() % 12); clock.style.setProperty('--m', d.getMinutes()); };
+  tick();
+  const ct = setInterval(tick, 20000);
+  return () => { root.removeEventListener('click', onClick); timers.forEach(clearTimeout); clearInterval(ct); };
+}
+
+// up up down down left right left right b a
+const KONAMI = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+let kpos = 0, partyT = 0;
+addEventListener('keydown', (e) => {
+  if (e.target.closest && e.target.closest('input, textarea, [contenteditable]')) return;
+  const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+  kpos = k === KONAMI[kpos] ? kpos + 1 : k === KONAMI[0] ? 1 : 0;
+  if (kpos < KONAMI.length) return;
+  kpos = 0;
+  if (!current.route || current.route.name !== 'home') return;
+  document.documentElement.classList.add('is-party');
+  setOutfit('eyes', 'shades');
+  summonDragon();
+  sfx.charge();
+  setTimeout(() => sfx.boom(), 700);
+  if (!eggFound('konami') && me.visible) say('cheat code!', 1.6);
+  clearTimeout(partyT);
+  partyT = setTimeout(() => document.documentElement.classList.remove('is-party'), 10000);
+});
 
 function mountMarquee(el) {
   if (!el) return () => {};
@@ -560,6 +668,7 @@ document.addEventListener('keydown', unlockSound, { once: true });
   const route = parse(location.hash);
   render(route, route.name === 'home' ? homeHTML() : projectHTML(bySlug[route.slug]));
   panel.querySelector('[data-sound]').setAttribute('aria-pressed', String(sound.on));
+  showEggs();
 
   const params = new URLSearchParams(location.search);
   const seen = params.has('skip') || (sessionStorage.getItem('sm-intro') === '1' && !params.has('intro'));
