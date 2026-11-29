@@ -266,5 +266,26 @@ for (const [id, c] of Object.entries(ROOM)) {
 }
 root.setProperty('--tex-shade', SHADE);
 root.setProperty('--tex-glow', GLOW);
+
+// ------------------------------------------------------------------ the pixel frame
+// One frame for every box in the building: an ink outline with stepped pixel corners, a lit
+// top and left edge, a shaded bottom and right, and an open middle, so each thing keeps its
+// own colour underneath. It is a nine slice image: border-image stretches it to any size.
+const frame = (c) => tile(2 * c + 1, 2 * c + 1, (px, w, h) => {
+  const L = 'rgba(255, 255, 255, .38)', D = 'rgba(0, 0, 0, .24)', m = w - 1;
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const corner = (x === 0 || x === m) && (y === 0 || y === m);
+    if (corner) continue;
+    if (x === 0 || x === m || y === 0 || y === m || ((x === 1 || x === m - 1) && (y === 1 || y === m - 1))) { px(x, y, INK); continue; }
+    if (y === 1 || x === 1) px(x, y, L);
+    else if (y === m - 1 || x === m - 1) px(x, y, D);
+  }
+});
+root.setProperty('--px-frame', frame(4));     // corners 4 art pixels: border-image-slice 12
+root.setProperty('--px-frame-sm', frame(2));  // for small things: slice 6
+// a wooden shelf bracket
+root.setProperty('--px-bracket', tile(7, 6, (px) => stamp(px, 0, 0, ['kkkkkkk', 'kwwwwk.', 'kwwwk..', 'kwwk...', 'kwk....', 'kk.....'], { k: INK, w: '#7a5a3a' })));
+// the round floor number badge, as a pixel disc
+root.setProperty('--px-badge', sprite(19, 19, [{ in: ell(9.5, 9.5, 8.6, 8.6), c: lightL('#fbfaf6', 9.5, 17) }]));
 for (const k of ['plant', 'cage', 'clock', 'roses', 'pigeon']) root.setProperty(`--tex-${k}`, SPRITE[k]());
 DRESSES.forEach((d, i) => root.setProperty(`--tex-dress-${i}`, dressForm(d)));

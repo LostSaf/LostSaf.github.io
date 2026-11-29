@@ -67,6 +67,32 @@ function mountHome(root) {
   lro.observe(tower);
   offs.push(() => lro.disconnect());
 
+  // the lab: one shelf under each row of windows, measured from where the grid puts them
+  const bench = root.querySelector('.bench');
+  if (bench) {
+    const layShelves = () => {
+      bench.querySelectorAll('.lab-shelf').forEach((s) => s.remove());
+      const rows = new Map();
+      for (const a of bench.querySelectorAll('.app')) {
+        const key = [...rows.keys()].find((k) => Math.abs(k - a.offsetTop) < 8) ?? a.offsetTop;
+        rows.set(key, [...(rows.get(key) || []), a]);
+      }
+      for (const items of rows.values()) {
+        const left = Math.min(...items.map((a) => a.offsetLeft)) - 16;
+        const right = Math.max(...items.map((a) => a.offsetLeft + a.offsetWidth)) + 16;
+        const s = document.createElement('i');
+        s.className = 'lab-shelf';
+        s.setAttribute('aria-hidden', 'true');
+        s.style.cssText = `left:${left}px;width:${right - left}px;top:${Math.max(...items.map((a) => a.offsetTop + a.offsetHeight)) + 6}px`;
+        bench.appendChild(s);
+      }
+    };
+    layShelves();
+    const bro = new ResizeObserver(layShelves);
+    bro.observe(bench);
+    offs.push(() => bro.disconnect());
+  }
+
   // workshop tags light up everything that used them
   const tape = root.querySelector('.tape');
   const building = root.querySelector('.building');

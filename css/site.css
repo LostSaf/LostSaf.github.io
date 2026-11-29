@@ -993,8 +993,8 @@ body.is-intro .panel { display: none; }
     radial-gradient(circle, #ffcf3f 0 5px, var(--ink) 5px 7.5px, transparent 8px) 30px 0 / 90px 18px repeat-x,
     radial-gradient(circle, #3ff0e0 0 5px, var(--ink) 5px 7.5px, transparent 8px) 60px 0 / 90px 18px repeat-x;
   filter: drop-shadow(0 0 calc(2px + var(--night) * 6px) rgba(255, 220, 160, .8));
-  animation: chase 1.2s steps(3) infinite; }
-@keyframes chase { to { background-position: 0 2px, 90px 0, 120px 0, 150px 0; } }
+  animation: bulbchase 1.2s steps(3) infinite; }
+@keyframes bulbchase { to { background-position: 0 2px, 90px 0, 120px 0, 150px 0; } }
 .coins { right: 30px; bottom: var(--ground); width: 98px; height: 154px; display: block; background: linear-gradient(90deg, #c8202f 80%, #96161f 80%); border: 3px solid var(--ink); border-radius: 10px 10px 4px 4px; }
 .coins__top { position: absolute; left: 8px; right: 8px; top: 10px; padding: 4px 0 2px; background: #ffcf3f; border: 3px solid var(--ink); font: 400 17px/1 var(--f-sign); color: var(--ink); text-align: center; }
 .coins__slot { position: absolute; left: 50%; top: 52px; width: 10px; height: 26px; margin-left: -5px; background: #1b1a22; border: 3px solid #f0cc6c; border-radius: 3px; }
@@ -1137,3 +1137,55 @@ body.is-intro .panel { display: none; }
 .pigeon { width: 51px; height: 39px; bottom: calc(100% + 7px); }
 .pigeon::before, .pigeon::after, .pigeon i::before, .pigeon i::after { display: none; }
 .pigeon i { left: 0; top: 0; right: 0; bottom: 0; width: auto; height: auto; background: var(--tex-pigeon) no-repeat; border: 0; border-radius: 0; }
+
+/* ==========================================================================
+   One pixel frame for every box in the building (js/interior.js draws it):
+   an ink outline with stepped corners, lit top left, shaded bottom right,
+   open in the middle so each thing keeps its own colour. Shadows become
+   drop shadows, so they follow the stepped corners too.
+   ========================================================================== */
+.placard, .notice, .app, .icard, .callsheet, .shelf a, .pobox, .frame__gilt, .monitor__body, .monitor__desk,
+.cab__marquee, .cab__screen, .printer__body, .coins, .rack, .neon, .ac, .dial, .closet__box, .sign__board,
+.slot__plate, .env__seal {
+  border: 3px solid transparent; border-image: var(--px-frame) 12 / 12px / 0 stretch; background-clip: padding-box; border-radius: 0;
+}
+.key, .swatch, .frame__plate, .cab__deck .btn, .cab__deck .stick::before, .icard::before, .notice::before, .pobox::after, .slot__letter, .coins__top, .coins__count {
+  border: 3px solid transparent; border-image: var(--px-frame-sm) 6 / 6px / 0 stretch; background-clip: padding-box; border-radius: 0;
+}
+.placard { box-shadow: none; filter: drop-shadow(0 3px 0 var(--ink)); transition: transform .2s var(--ease), filter .2s var(--ease), background .2s; }
+.obj:hover .placard, .obj:focus-visible .placard { box-shadow: none; filter: drop-shadow(0 7px 0 var(--ink)); }
+.notice { box-shadow: none; filter: drop-shadow(6px 6px 0 var(--ink)); }
+.app { box-shadow: none; filter: drop-shadow(0 6px 0 rgba(27, 26, 34, .25)); }
+.icard { box-shadow: none; filter: drop-shadow(0 5px 0 rgba(0, 0, 0, .35)); }
+.icard:hover, .icard:focus-visible { box-shadow: none; filter: drop-shadow(0 10px 0 rgba(0, 0, 0, .35)); }
+.callsheet { box-shadow: none; filter: drop-shadow(0 5px 0 rgba(0, 0, 0, .35)); }
+.pobox { box-shadow: inset 0 0 0 4px rgba(255, 255, 255, .25); filter: drop-shadow(0 5px 0 rgba(0, 0, 0, .4)); }
+.frame__gilt { box-shadow: none; filter: drop-shadow(0 6px 0 rgba(0, 0, 0, .35)); }
+.closet__box { box-shadow: inset 0 0 0 5px #6b4329, inset 0 0 0 7px var(--ink); filter: drop-shadow(0 6px 0 rgba(0, 0, 0, .35)); }
+.sign__board { box-shadow: inset 0 0 0 6px #262859; filter: drop-shadow(0 6px 0 var(--ink)); }
+.sign__bulbs { border-radius: 0; }
+.neon { box-shadow: inset 0 0 0 4px #3a2a40; filter: drop-shadow(0 5px 0 var(--ink)); }
+.key { box-shadow: none; filter: drop-shadow(0 4px 0 var(--ink)); transition: transform .1s, filter .1s, background .15s; }
+.key:active { box-shadow: none; filter: drop-shadow(0 1px 0 var(--ink)); }
+.swatch { box-shadow: none; filter: drop-shadow(0 3px 0 var(--ink)); }
+.monitor__screen, .app__bar i, .tag::before { border-radius: 0; }
+.cab__face { border-width: 0 3px 3px; border-style: solid; border-color: transparent; border-image: var(--px-frame) 12 / 0 12px 12px / 0 stretch; background-clip: padding-box; }
+.cab__deck { margin-left: -11px; margin-right: -11px; }
+.cab__base { margin-left: -11px; margin-right: -11px; }
+
+/* the floor's number on a pixel badge, and what the floor is for on a small plate */
+.floor__no { border: 0; border-radius: 0; background: var(--px-badge) no-repeat; width: 57px; min-width: 57px; height: 57px; box-shadow: none; filter: drop-shadow(0 4px 0 var(--ink)); padding-top: 2px; }
+.floor__blurb {
+  font: 400 21px/1.05 var(--f-sign); letter-spacing: .03em; color: #f8efe6; max-width: min(64ch, 100%); flex: 0 1 auto;
+  background: #24202c; padding: 6px 12px 4px; box-shadow: none;
+  border: 3px solid transparent; border-image: var(--px-frame-sm) 6 / 6px / 0 stretch; background-clip: padding-box;
+  filter: drop-shadow(0 3px 0 rgba(0, 0, 0, .3));
+}
+
+/* the lab: one wooden shelf under each row of windows, on brackets (js/app.js lays them) */
+.bench { position: relative; }
+.app::after { display: none; }
+.lab-shelf { position: absolute; height: 18px; background: linear-gradient(#b98a5c 0 3px, #9b7650 3px 12px, #7a5a3a 12px); border: 3px solid transparent; border-image: var(--px-frame-sm) 6 / 6px / 0 stretch; background-clip: padding-box; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .2)); pointer-events: none; }
+.lab-shelf::before, .lab-shelf::after { content: ""; position: absolute; top: 15px; width: 21px; height: 18px; background: var(--px-bracket) no-repeat; }
+.lab-shelf::before { left: 12%; }
+.lab-shelf::after { right: 12%; transform: scaleX(-1); }
