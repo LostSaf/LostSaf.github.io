@@ -644,7 +644,7 @@ body.is-intro .panel { display: none; }
 .pobox b { font: 400 21px/1.05 var(--f-sign); overflow-wrap: anywhere; }
 .pobox::after { content: ""; position: absolute; right: 12px; top: 12px; width: 14px; height: 14px; border-radius: 50%; background: #6b4f1d; border: 2px solid var(--ink); }
 .hello { flex: 1 1 100%; margin: 0; font: 400 clamp(60px, 10vw, 150px)/.85 var(--f-sign); color: var(--accent); text-transform: uppercase; text-shadow: 0 0 calc(var(--night) * 22px) rgba(255, 207, 63, .7), 0 5px 0 var(--ink); }
-.printer { width: 190px; display: grid; justify-items: center; z-index: 4; position: relative; background: none; border: 0; padding: 0; cursor: pointer; }
+.printer { width: 190px; display: grid; justify-items: center; z-index: 4; position: relative; background: none; border: 0; padding: 0; cursor: pointer; color: var(--ink); text-decoration: none; }
 /* the paper is a printed CV page behind the printer body; on hover it feeds up out of the slot
    a line at a time, the bottom of the sheet always still inside the printer */
 .printer__paper {

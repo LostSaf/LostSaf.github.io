@@ -628,8 +628,9 @@ addEventListener('hashchange', () => {
 });
 
 document.addEventListener('click', (e) => {
+  // the CV opens as a PDF in a new tab, to print or save
   const cv = e.target.closest('[data-cv]');
-  if (cv) { e.preventDefault(); sfx.blip(); window.print(); return; }
+  if (cv) { sfx.blip(); return; }
 
   const floorBtn = e.target.closest('[data-go]');
   if (floorBtn) {

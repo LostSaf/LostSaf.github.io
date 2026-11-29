@@ -61,7 +61,7 @@ function roof() {
         <div class="notice__links">
           <a class="key is-dark" href="mailto:${esc(site.email)}">Email me</a>
           ${site.links.map((l) => `<a class="key" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}
-          <button class="key" type="button" data-cv>Print CV</button>
+          <a class="key" href="${esc(site.cv)}" target="_blank" rel="noopener" data-cv>Print CV</a>
         </div>
         <p class="notice__now">${esc(site.now)}</p>
       </div>
@@ -174,7 +174,7 @@ const ROOMS = {
       <a class="pobox" href="mailto:${esc(site.email)}"><small>EMAIL</small><b>${esc(site.email)}</b></a>
       ${site.links.map((l) => `<a class="pobox" href="${esc(l.href)}" target="_blank" rel="noopener"><small>${esc(l.label.toUpperCase())}</small><b>${esc(l.href.replace(/^https?:\/\//, ''))}</b></a>`).join('')}
     </div>
-    <button class="printer" type="button" data-cv ${W}><span class="printer__paper"></span><span class="printer__body">PRINT CV</span></button>
+    <a class="printer" href="${esc(site.cv)}" target="_blank" rel="noopener" data-cv ${W} aria-label="Print CV: opens my CV as a PDF"><span class="printer__paper"></span><span class="printer__body">PRINT CV</span></a>
     <div class="shelf" ${W}><b>On the shelf</b>${archive.map((a) => `<a href="${esc(a.href)}" target="_blank" rel="noopener"><span>${esc(a.title)}</span><small>${esc(a.year)}. ${esc(a.text)}</small></a>`).join('')}</div>`,
 };
 
