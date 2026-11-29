@@ -5,6 +5,7 @@
 // layer, little Me pushes the roller across, and the real page is swapped in
 // behind it at the same scroll position.
 
+import './interior.js'; // paints the rooms' pixel art tiles before anything renders
 import { runIntro } from './intro.js';
 import { homeHTML, projectHTML, cvHTML, panelHTML, bySlug, esc } from './pages.js';
 import { floors, fashion, site } from './data.js';
@@ -343,7 +344,7 @@ function mountEggs(root) {
       }
       sfx.blip();
     },
-    dress: (b) => { dress = (dress + 1) % DRESSES.length; b.style.setProperty('--dress', DRESSES[dress]); sfx.blip(); return 'new look'; },
+    dress: (b) => { dress = (dress + 1) % DRESSES.length; b.style.setProperty('--tex-dress', `var(--tex-dress-${dress})`); sfx.blip(); return 'new look'; },
     hammer: (b) => { restart(b, 'is-swing'); later(() => sfx.land(), 220); },
     letter: (b) => {
       const s = b.closest('.slot');

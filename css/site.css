@@ -396,28 +396,18 @@ body.is-intro .panel { display: none; }
 
 /* the workshop pegs, the arcade carpet and the rest of the wallpaper */
 [data-floor="studio"] { --wall: #d4ebe1; --floorc: #b98256; --accent: #1d6b58; --text: var(--ink); }
-:is(.floor, .phero, .pnext, .ptop)[data-floor="studio"] { background-image: repeating-linear-gradient(90deg, transparent 0 46px, rgba(29, 107, 88, .09) 46px 50px); }
 [data-floor="arcade"] { --wall: #23124a; --floorc: #12092c; --accent: #ff4fa3; --text: #f6f1ff; }
-:is(.floor, .phero, .pnext, .ptop)[data-floor="arcade"] { background-image: radial-gradient(circle, rgba(63, 240, 224, .45) 0 1.5px, transparent 2px), radial-gradient(circle, rgba(255, 79, 163, .35) 0 1.5px, transparent 2px);
-  background-size: 60px 60px, 90px 90px; background-position: 0 0, 30px 40px; }
-.floor[data-floor="arcade"] .floor__ground { background: repeating-conic-gradient(from 45deg, #12092c 0 25%, #2a1260 0 50%) 0 0 / 20px 20px; }
 [data-floor="study"] { --wall: #f3d991; --floorc: #7a3e2a; --accent: #2a6436; --text: var(--ink); }
-:is(.floor, .phero, .pnext, .ptop)[data-floor="study"] { background-image: radial-gradient(circle at 50% 50%, rgba(194, 65, 12, .12) 0 5px, transparent 6px); background-size: 38px 38px; }
 [data-floor="atelier"] { --wall: #681a2b; --floorc: #f1e7d6; --accent: #f0cc6c; --text: #f8efe6; }
-:is(.floor, .phero, .pnext, .ptop)[data-floor="atelier"] { background-image: linear-gradient(transparent calc(100% - 120px), #f1e7d6 calc(100% - 120px) calc(100% - 114px), #5a1424 calc(100% - 114px)); }
-.floor[data-floor="atelier"] .floor__ground { background: repeating-conic-gradient(var(--ink) 0 25%, #f1e7d6 0 50%) 0 0 / 28px 28px; }
 [data-floor="workshop"] { --wall: #b7c7d6; --floorc: #8a857e; --accent: #ff7a1a; --text: var(--ink); }
-:is(.floor, .phero, .pnext, .ptop)[data-floor="workshop"] { background-image: radial-gradient(circle, rgba(27, 26, 34, .32) 0 2.5px, transparent 3px); background-size: 22px 22px; }
 [data-floor="mailroom"] { --wall: #27443a; --floorc: #3b2f2a; --accent: #ffcf3f; --text: #f4efe4; }
-:is(.floor, .phero, .pnext, .ptop)[data-floor="mailroom"] { background-image: linear-gradient(0deg, rgba(0,0,0,.18) 2px, transparent 2px), linear-gradient(90deg, rgba(0,0,0,.14) 2px, transparent 2px);
-  background-size: 100% 22px, 44px 44px; }
 
 /* lamps glow more as it gets dark */
 .glow { position: relative; z-index: 4; }
 .lampglow::after {
   content: ""; position: absolute; left: 50%; top: 100%; width: 260px; height: 220px; margin-left: -130px;
-  background: radial-gradient(ellipse at 50% 0, rgba(255, 220, 140, .55), transparent 70%);
-  opacity: calc(.15 + var(--night) * .85); pointer-events: none; mix-blend-mode: screen; z-index: 4;
+  background: var(--tex-glow) 50% 0 / 261px 219px no-repeat;
+  opacity: calc(.12 + var(--night) * .88); pointer-events: none; mix-blend-mode: screen; z-index: 4;
 }
 
 /* ---------------------------------------------------------------- placards */
@@ -847,9 +837,7 @@ body.is-intro .panel { display: none; }
 .noscript { padding: 40px; }
 
 [data-floor="lab"] { --wall: #e6e2f3; --floorc: #c7c1d8; --accent: #6a3df0; --text: var(--ink); }
-:is(.floor, .phero, .pnext, .ptop)[data-floor="lab"] { background-image: linear-gradient(rgba(106, 61, 240, .1) 2px, transparent 2px), linear-gradient(90deg, rgba(106, 61, 240, .1) 2px, transparent 2px); background-size: 34px 34px; }
 [data-floor="gifts"] { --wall: #ffd6e0; --floorc: #b9566d; --accent: #d23b5a; --text: var(--ink); }
-:is(.floor, .phero, .pnext, .ptop)[data-floor="gifts"] { background-image: radial-gradient(circle, rgba(210, 59, 90, .16) 0 4px, transparent 5px); background-size: 46px 46px; }
 .pbody, .page--project { background: none; }
 
 /* the lab: app windows on a bench */
@@ -1083,7 +1071,7 @@ body.is-intro .panel { display: none; }
 .slot.is-out .slot__letter { transform: translateY(26px); opacity: 1; pointer-events: auto; }
 
 /* the roof: a pigeon on the parapet, which flies off when you bother it */
-.pigeon { position: absolute; left: 22%; bottom: calc(100% + 6px); width: 36px; height: 28px; pointer-events: auto; }
+.pigeon { position: absolute; left: 67%; bottom: calc(100% + 6px); width: 36px; height: 28px; pointer-events: auto; }
 .pigeon i { position: absolute; left: 2px; bottom: 7px; width: 28px; height: 17px; background: linear-gradient(#a3abb5 50%, #8e98a6 50%); border: 3px solid var(--ink); border-radius: 60% 40% 50% 50%; animation: peck 6s steps(1) infinite; }
 .pigeon i::before { content: ""; position: absolute; right: -9px; top: -12px; width: 15px; height: 15px; background: #7b8494; border: 3px solid var(--ink); border-radius: 50%; box-shadow: inset -4px -3px 0 #5f9f8c; }
 .pigeon i::after { content: ""; position: absolute; left: -8px; top: 3px; width: 12px; height: 8px; background: #6f7886; border: 3px solid var(--ink); border-radius: 2px 0 0 6px; }
@@ -1110,3 +1098,42 @@ body.is-intro .panel { display: none; }
 @media (prefers-reduced-motion: reduce) {
   .plant i, .neon, .tube, .rack i, .bulbline, .pigeon i, .chandelier i::before, .is-party * { animation: none !important; }
 }
+
+/* ==========================================================================
+   The rooms as pixel art (js/interior.js paints the tiles): wallpaper, floors,
+   skirting boards and the shadow under each ceiling
+   ========================================================================== */
+[data-floor="studio"] { --tex-wall: var(--tex-wall-studio); --tex-floor: var(--tex-floor-studio); --tex-base: var(--tex-base-studio); --tex-pendant: var(--tex-pendant-studio); }
+[data-floor="lab"] { --tex-wall: var(--tex-wall-lab); --tex-floor: var(--tex-floor-lab); --tex-base: var(--tex-base-lab); --tex-pendant: var(--tex-pendant-lab); }
+[data-floor="arcade"] { --tex-wall: var(--tex-wall-arcade); --tex-floor: var(--tex-floor-arcade); --tex-base: var(--tex-base-arcade); --tex-pendant: var(--tex-pendant-arcade); }
+[data-floor="study"] { --tex-wall: var(--tex-wall-study); --tex-floor: var(--tex-floor-study); --tex-base: var(--tex-base-study); --tex-pendant: var(--tex-pendant-study); }
+[data-floor="gifts"] { --tex-wall: var(--tex-wall-gifts); --tex-floor: var(--tex-floor-gifts); --tex-base: var(--tex-base-gifts); --tex-pendant: var(--tex-pendant-gifts); }
+[data-floor="atelier"] { --tex-wall: var(--tex-wall-atelier); --tex-floor: var(--tex-floor-atelier); --tex-base: var(--tex-base-atelier); --tex-pendant: var(--tex-pendant-atelier); }
+[data-floor="workshop"] { --tex-wall: var(--tex-wall-workshop); --tex-floor: var(--tex-floor-workshop); --tex-base: var(--tex-base-workshop); --tex-pendant: var(--tex-pendant-workshop); }
+[data-floor="mailroom"] { --tex-wall: var(--tex-wall-mailroom); --tex-floor: var(--tex-floor-mailroom); --tex-base: var(--tex-base-mailroom); --tex-pendant: var(--tex-pendant-mailroom); }
+:is(.floor, .phero, .pnext, .ptop)[data-floor] { background-image: var(--tex-wall); }
+/* the atelier keeps its dado rail, low on the wall */
+:is(.floor, .phero, .pnext, .ptop)[data-floor="atelier"] { background-image: linear-gradient(transparent calc(100% - 120px), #f1e7d6 calc(100% - 120px) calc(100% - 114px), transparent calc(100% - 114px)), var(--tex-wall); }
+.floor::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 36px; background: var(--tex-shade) repeat-x; z-index: 1; pointer-events: none; }
+.floor__ground { background: var(--tex-floor) 0 0 repeat-x, var(--floorc); }
+.floor__ground::before { content: ""; position: absolute; left: 0; right: 0; bottom: calc(100% + 3px); height: 12px; background: var(--tex-base) repeat-x; }
+
+/* the furniture as pixel sprites (js/interior.js): outlined, lit from the left */
+.plant { width: 72px; height: 114px; background: var(--tex-plant) no-repeat; }
+.plant::before, .plant::after, .plant i { display: none; }
+.pendant { width: 54px; height: 72px; margin-left: -27px; }
+.pendant__shade { left: 0; right: auto; top: 30px; width: 54px; height: 39px; background: var(--tex-pendant) no-repeat; border: 0; border-radius: 0; box-shadow: none; }
+.pendant__shade::after { display: none; }
+.pendant--cage .pendant__shade { left: 3px; width: 48px; height: 42px; background: var(--tex-cage) no-repeat; border: 0; border-radius: 0; box-shadow: none; }
+.clock { width: 60px; height: 60px; background: var(--tex-clock) no-repeat; border: 0; border-radius: 0; box-shadow: none; }
+.clock__h { height: 12px; }
+.clock__m { height: 17px; }
+.roses { right: 2px; width: 70px; height: 212px; }
+.roses__vase { width: 66px; height: 150px; margin-left: -33px; bottom: 62px; background: var(--tex-roses) no-repeat; border: 0; border-radius: 0; }
+.roses__vase i { display: none; }
+.petal { bottom: 186px; }
+.dressform { background: var(--tex-dress, var(--tex-dress-0)) no-repeat; }
+.dressform > i { display: none; }
+.pigeon { width: 51px; height: 39px; bottom: calc(100% + 7px); }
+.pigeon::before, .pigeon::after, .pigeon i::before, .pigeon i::after { display: none; }
+.pigeon i { left: 0; top: 0; right: 0; bottom: 0; width: auto; height: auto; background: var(--tex-pigeon) no-repeat; border: 0; border-radius: 0; }
