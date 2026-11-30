@@ -1344,16 +1344,17 @@ body.is-intro .panel { display: none; }
 /* the studio: monitors stand in a line, whatever the length of the card under them */
 [data-floor="studio"] .room { align-items: flex-start; }
 
-/* the arcade on an even grid: cabinets the same size, cards the same height, and the old
-   game, the high score board and the change machine filling the back row */
+/* the arcade on an even grid: a high score board across the wall, then cabinets the same
+   size with cards the same height, the old game and the change machine at the end */
 [data-floor="arcade"] .room {
   display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); grid-auto-flow: row dense;
   align-items: stretch; gap: 30px 32px; container-type: inline-size;
 }
 [data-floor="arcade"] .cab { width: auto; max-width: none; grid-template-rows: auto 1fr; justify-items: stretch; }
 [data-floor="arcade"] .cab .placard { align-self: stretch; }
-.scores { grid-column: 1 / -1; justify-self: center; align-self: center; width: 100%; max-width: 400px; }
-@container (min-width: 856px) { .scores { grid-column: span 2; } }
+.scores { grid-column: 1 / -1; justify-self: center; align-self: center; width: 100%; max-width: 760px; grid-template-columns: 1fr 1fr; column-gap: 44px; }
+.scores b { grid-column: 1 / -1; }
+@container (max-width: 600px) { .scores { grid-template-columns: 1fr; } }
 [data-floor="arcade"] .coins { position: relative; right: auto; bottom: auto; justify-self: center; align-self: end; z-index: 4; }
 @media (max-width: 520px) { [data-floor="arcade"] .cab { max-width: 330px; justify-self: center; width: 100%; } }
 

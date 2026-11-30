@@ -192,19 +192,43 @@
   }
 
   /* ---------------- the figure ---------------- */
-  /* 7.6 heads tall. Landmarks: chin .868, shoulder .808, waist .622,
-     crotch .478, knee .266, ankle .046: right half, mirrored. */
-  const HALF = [
-    [0.034,0.880],[0.072,0.845],[0.112,0.808],[0.136,0.776],[0.137,0.720],
-    [0.130,0.648],[0.120,0.556],[0.111,0.452],[0.107,0.398],[0.086,0.390],
-    [0.088,0.452],[0.094,0.556],[0.100,0.648],[0.106,0.720],[0.099,0.766],
-    [0.085,0.712],[0.076,0.622],[0.088,0.540],[0.096,0.472],[0.092,0.398],
-    [0.078,0.318],[0.066,0.266],[0.070,0.198],[0.058,0.108],[0.049,0.046],
-    [0.060,0.008],[0.088,0.000],[0.016,0.000],[0.025,0.046],[0.031,0.140],
-    [0.034,0.262],[0.029,0.360],[0.020,0.432]
+  /* Traced from a standing reference: feet at 0, crown at 1, centred on x = 0.
+     Body and head are separate outlines that overlap through the neck, so the
+     head can turn toward the light and he still reads as one shape. */
+  const BODY = [
+    [-0.034,0.876],[0.026,0.876],[0.027,0.863],[0.033,0.853],[0.113,0.818],[0.124,0.804],
+    [0.132,0.782],[0.135,0.756],[0.138,0.746],[0.136,0.735],[0.140,0.716],[0.140,0.687],
+    [0.149,0.658],[0.154,0.624],[0.154,0.596],[0.145,0.526],[0.149,0.490],[0.142,0.473],
+    [0.137,0.466],[0.130,0.465],[0.113,0.468],[0.108,0.474],[0.109,0.510],[0.120,0.537],
+    [0.120,0.562],[0.108,0.613],[0.104,0.662],[0.091,0.711],[0.089,0.713],[0.087,0.711],
+    [0.084,0.687],[0.086,0.608],[0.092,0.558],[0.090,0.543],[0.094,0.515],[0.103,0.411],
+    [0.103,0.368],[0.099,0.302],[0.106,0.270],[0.106,0.254],[0.109,0.222],[0.107,0.175],
+    [0.111,0.142],[0.105,0.111],[0.109,0.104],[0.110,0.092],[0.106,0.085],[0.119,0.054],
+    [0.134,0.031],[0.137,0.019],[0.135,0.008],[0.120,0.000],[0.107,0.000],[0.096,0.006],
+    [0.085,0.019],[0.081,0.036],[0.063,0.049],[0.058,0.056],[0.062,0.079],[0.056,0.098],
+    [0.058,0.133],[0.049,0.164],[0.042,0.213],[0.041,0.242],[0.044,0.265],[0.035,0.295],
+    [0.034,0.311],[0.025,0.349],[0.020,0.386],[0.006,0.452],[0.004,0.449],[0.001,0.418],
+    [-0.009,0.378],[-0.018,0.316],[-0.028,0.284],[-0.032,0.255],[-0.031,0.225],[-0.035,0.186],
+    [-0.039,0.165],[-0.037,0.133],[-0.039,0.125],[-0.048,0.111],[-0.046,0.096],[-0.053,0.086],
+    [-0.050,0.054],[-0.054,0.048],[-0.067,0.042],[-0.073,0.037],[-0.082,0.015],[-0.094,0.006],
+    [-0.109,0.000],[-0.121,0.000],[-0.130,0.004],[-0.133,0.008],[-0.135,0.025],[-0.131,0.039],
+    [-0.114,0.056],[-0.099,0.086],[-0.101,0.116],[-0.094,0.132],[-0.099,0.170],[-0.097,0.203],
+    [-0.101,0.235],[-0.099,0.245],[-0.093,0.261],[-0.092,0.285],[-0.089,0.301],[-0.094,0.437],
+    [-0.087,0.535],[-0.090,0.544],[-0.087,0.555],[-0.088,0.580],[-0.085,0.587],[-0.087,0.606],
+    [-0.083,0.646],[-0.089,0.710],[-0.091,0.715],[-0.093,0.715],[-0.096,0.684],[-0.102,0.663],
+    [-0.103,0.644],[-0.111,0.594],[-0.123,0.550],[-0.123,0.532],[-0.108,0.502],[-0.108,0.468],
+    [-0.117,0.468],[-0.122,0.464],[-0.132,0.462],[-0.140,0.463],[-0.145,0.466],[-0.154,0.488],
+    [-0.150,0.511],[-0.150,0.532],[-0.154,0.564],[-0.156,0.607],[-0.150,0.654],[-0.142,0.685],
+    [-0.140,0.732],[-0.143,0.737],[-0.137,0.750],[-0.130,0.794],[-0.123,0.808],[-0.111,0.819],
+    [-0.082,0.827],[-0.039,0.852],[-0.035,0.860]
   ];
-  const BODY = HALF.concat([[0, 0.478]], HALF.map(q => [-q[0], q[1]]).reverse());
-  const MHEAD_R = 0.066, MHEAD_Y = 0.934;
+  const HEADP = [
+    [-0.019,1.000],[0.000,0.999],[0.020,0.992],[0.032,0.984],[0.040,0.970],[0.042,0.963],
+    [0.037,0.947],[0.039,0.928],[0.033,0.911],[0.032,0.895],[0.026,0.885],[0.027,0.863],
+    [0.031,0.856],[-0.036,0.856],[-0.034,0.863],[-0.034,0.879],[-0.040,0.897],[-0.042,0.908],
+    [-0.046,0.920],[-0.046,0.936],[-0.054,0.961],[-0.054,0.968],[-0.051,0.974],[-0.043,0.982],
+    [-0.037,0.993],[-0.029,0.998]
+  ];
 
   let figH = 0, cx = 0, feetY = 0;
 
@@ -222,13 +246,8 @@
     const body = BODY.map(p => place(p[0], p[1]));
 
     const hx = lookEase * 0.022;
-    const hy = MHEAD_Y + Math.sin(t * 0.9) * 0.004;
-    const hr = MHEAD_R;
-    const head = [];
-    for (let i = 0; i < 22; i++) {
-      const a = (i / 22) * 6.2832;
-      head.push(place(hx + Math.cos(a) * hr * 0.98, hy + Math.sin(a) * hr));
-    }
+    const hy = Math.sin(t * 0.9) * 0.004;
+    const head = HEADP.map(p => place(p[0] + hx, p[1] + hy));
     return [body, head];
   }
 
@@ -375,18 +394,82 @@
   }
 
   /* ---------------- her ----------------
-     Foot-planted walk rig. The stance foot is fixed in world space and the
-     body travels over it, so nothing slides. Knees come from two-bone IK.
-     Hips ride lowest at contact and highest at passing, per Williams.     */
-  const G = { step:0.325, thigh:0.248, shin:0.232, torso:0.384,
-              upper:0.190, fore:0.163, headR:0.064, footL:0.072, ankle:0.020 };
+     Keyed to a six-pose reference: stand, contact, passing, contact, contact,
+     cross-over. Ponytail, fitted jacket, pencil skirt, heels.
 
-  function footAngle(fr) {
-    if (fr < 0.08) return -0.38 * (1 - fr / 0.08);
-    if (fr < 0.42) return 0;
-    if (fr < 0.60) return 0.66 * sm((fr - 0.42) / 0.18);
-    const s = (fr - 0.6) / 0.4;
-    return 0.66 * (1 - sm(Math.min(1, s / 0.45))) - 0.38 * sm(Math.max(0, (s - 0.6) / 0.4));
+     Foot-planted rig. Each foot rolls through heel strike (pivot on the heel
+     tip), flat (heel tip and ball down), heel off (pivot on the ball while the
+     toe box flexes and stays flat). That pivot point is fixed in world space
+     and the body travels over it, so nothing slides. The swing is keyframed
+     off the reference poses and splined into the stance on both ends. Knees
+     and elbows come from two-bone IK. Every length is a fraction of her height. */
+  const G = { thigh:0.218, shin:0.207, upper:0.160, fore:0.142,
+              hipStand:0.494, step:0.245, lean:0.032, shoulderV:0.298 };
+
+  /* foot in the heel, flat stance: ball at the origin, x forward, y up */
+  const ANK = [-0.080, 0.075], HEEL = -0.094;
+  const SHOE = [
+    [-0.091, 0.082], [-0.100, 0.052], [-0.101, 0.036],
+    [-0.097, 0.000, 1], [-0.091, 0.000, 1], [-0.089, 0.028, 1],
+    [-0.070, 0.024], [-0.040, 0.012], [-0.012, 0.001],
+    [ 0.022, 0.000], [ 0.046, 0.002], [ 0.056, 0.008, 1],
+    [ 0.040, 0.018], [ 0.005, 0.025], [-0.040, 0.051], [-0.064, 0.082]
+  ];
+
+  /* gait phase of one foot: 0 heel strike, STANCE toe-off, 1 next strike */
+  const STANCE = 0.62, STRIKE = 0.10, HEELUP = 0.36, MID = 0.31;
+  const TH_STRIKE = 0.16, TH_OFF = -0.85;
+
+  const rot = (x, y, a) => { const c = Math.cos(a), s = Math.sin(a); return [x * c - y * s, x * s + y * c]; };
+  const lerp = (a, b, t) => a + (b - a) * t;
+
+  /* ankle position and foot angle from the point the foot is rolling over */
+  function pivotState(bx, piv, ang, toe) {
+    const r = rot(ANK[0] - piv, ANK[1], ang);
+    return { ax: bx + piv + r[0], ay: r[1], ang, toe };
+  }
+
+  function stanceState(fr, S) {
+    const bx = 0.075 + MID * 2 * S - fr * 2 * S;       // ball, locked to the ground
+    if (fr < STRIKE) return pivotState(bx, HEEL, TH_STRIKE * (1 - sm(fr / STRIKE)), 0);
+    if (fr < HEELUP) return pivotState(bx, 0, 0, 0);
+    const a = TH_OFF * sm((fr - HEELUP) / (STANCE - HEELUP));
+    return pivotState(bx, 0, a, -a);                    // toe box stays flat
+  }
+
+  /* swing keys, from the reference: lift behind (cross-over frame), pass under
+     with the toe pointed (passing frame), reach and set the heel (contact) */
+  const KEYS = ['ax', 'ay', 'ang', 'toe'];
+  function swingState(fr, S) {
+    const a = stanceState(STANCE, S), z = stanceState(0, S);
+    const k = [
+      [STANCE, a],
+      [0.72, { ax: a.ax + 0.012, ay: 0.140, ang: -0.92, toe: 0.50 }],
+      [0.84, { ax: 0.014,        ay: 0.122, ang: -0.45, toe: 0.10 }],
+      [0.94, { ax: z.ax - 0.020, ay: z.ay + 0.018, ang: 0.10, toe: 0 }],
+      [1.0, z]
+    ];
+    /* end tangents match the stance foot, which moves back at body speed */
+    const v0 = { ax: -2 * S, ay: 0, ang: 0, toe: 0 };
+    let i = 0; while (i < k.length - 2 && fr > k[i + 1][0]) i++;
+    const t0 = k[i][0], t1 = k[i + 1][0], dt = t1 - t0, u = (fr - t0) / dt;
+    const h00 = 2*u*u*u - 3*u*u + 1, h10 = u*u*u - 2*u*u + u, h01 = -2*u*u*u + 3*u*u, h11 = u*u*u - u*u;
+    const tan = (j, key) => (j === 0 || j === k.length - 1) ? v0[key]
+      : (k[j + 1][1][key] - k[j - 1][1][key]) / (k[j + 1][0] - k[j - 1][0]);
+    const out = {};
+    for (const key of KEYS)
+      out[key] = h00 * k[i][1][key] + h10 * dt * tan(i, key) + h01 * k[i + 1][1][key] + h11 * dt * tan(i + 1, key);
+    return out;
+  }
+
+  function footState(fr, S) { return fr < STANCE ? stanceState(fr, S) : swingState(fr, S); }
+
+  /* a point of the shoe, foot frame -> her local frame (x forward, y up) */
+  function footPt(f, p) {
+    let x = p[0], y = p[1];
+    if (x > 0 && f.toe) { const r = rot(x, y, f.toe * sm(x / 0.014)); x = r[0]; y = r[1]; }
+    const r = rot(x - ANK[0], y - ANK[1], f.ang);
+    return [f.ax + r[0], f.ay + r[1]];
   }
 
   function ik(hip, foot, l1, l2, fwd) {
@@ -401,161 +484,214 @@
     return [hip[0] + ux * a + px * hh, hip[1] + uy * a + py * hh];
   }
 
-  function girlPose(h, travel, bx, dir, stand, hug) {
-    const S = G.step * h, L1 = G.thigh * h, L2 = G.shin * h, LEG = L1 + L2;
-    const maxH = LEG * 0.985, AN = G.ankle * h;
-    const hmin = AN + Math.sqrt(maxH * maxH - Math.pow(0.6 * S, 2));
-    const cyc = travel / (2 * S);
+  /* travel is how far she has walked, dist how far she will walk in all;
+     the phase is offset so the last step lands one foot at mid-stance with
+     the other passing under her, which is the pose she settles from */
+  function girlPose(h, travel, bx, dir, stand, hug, dist) {
+    const S = G.step, LEG = G.thigh + G.shin;
+    const cyc = travel / (2 * S * h) + (MID + 0.5 - (dist / (2 * S * h)) % 1);
+    const walk = 1 - stand;
 
-    const feet = [];
+    const feet = [], frs = [];
     for (let i = 0; i < 2; i++) {
       const fr = ((cyc + 0.5 * i) % 1 + 1) % 1;
-      let lx, lift = 0, swing = null;
-      if (fr < 0.6) {
-        lx = 0.6 * S - (fr / 0.6) * 1.2 * S;
-      } else {
-        const s = (fr - 0.6) / 0.4; swing = s;
-        lx = -0.6 * S + sm(s) * 1.2 * S;
-        lift = 0.088 * h * Math.pow(Math.sin(Math.PI * Math.pow(s, 0.82)), 0.9) * (1 - 0.28 * s);
+      frs.push(fr);
+      let f = footState(fr, S);
+      if (stand > 0) {
+        /* the planted foot is already where it ends; the other one sets down beside it */
+        const tgt = pivotState(i === 0 ? 0.100 : 0.075, 0, 0, 0);
+        f = { ax: lerp(f.ax, tgt.ax, stand), ay: lerp(f.ay, tgt.ay, stand),
+              ang: lerp(f.ang, 0, stand), toe: lerp(f.toe, 0, stand) };
       }
-      feet.push({ fr, lx, lift, swing, ang: footAngle(fr) });
+      f.planted = fr < STANCE || fr > 0.9 || stand > 0.5;   // a reaching leg counts too
+      feet.push(f);
     }
 
-    let hraw = Infinity;
-    for (const f of feet) if (f.swing === null)
-      hraw = Math.min(hraw, AN + Math.sqrt(Math.max(1, maxH * maxH - f.lx * f.lx)));
-    if (!isFinite(hraw)) hraw = hmin;
-    let hipH = hmin + (hraw - hmin) * 0.55;
+    /* pelvis turns with the stride: the hip of the forward leg leads */
+    const hipU = feet.map(f => 0.06 * f.ax * walk);
 
-    let rec = 0;
-    for (const f of feet) if (f.fr < 0.22) rec = Math.max(rec, Math.sin(Math.PI * f.fr / 0.22));
-    hipH -= 0.012 * h * rec;
-
-    if (stand > 0) {
-      for (let i = 0; i < 2; i++) {
-        const f = feet[i], tgt = (i === 0 ? -0.042 : 0.034) * h;
-        f.lx += (tgt - f.lx) * stand;
-        f.lift *= (1 - stand);
-        f.ang  *= (1 - stand);
-      }
-      hipH += (AN + LEG * 0.962 - hipH) * stand;
+    /* highest over the planted foot at passing, lowest at contact, and
+       never higher than a straight leg can reach */
+    let hipH = lerp(G.hipStand - 0.004 + 0.004 * Math.cos(4 * Math.PI * (cyc - MID)), G.hipStand, stand);
+    for (let i = 0; i < 2; i++) if (feet[i].planted) {
+      const dx = feet[i].ax - hipU[i], r = LEG * 0.996;
+      hipH = Math.min(hipH, feet[i].ay + Math.sqrt(Math.max(0, r * r - dx * dx)));
     }
 
-    const pelvis = [bx, feetY - hipH];
-    const lean = 0.060 * (1 - stand);
-    const neck = [pelvis[0] + dir * Math.sin(lean) * G.torso * h,
-                  pelvis[1] - Math.cos(lean) * G.torso * h];
-    const head = [neck[0] + dir * 0.022 * h, neck[1] - 0.052 * h];
+    const px = bx, py = feetY - hipH * h;
+    const lean = lerp(G.lean, 0.010, stand);
+    const cl_ = Math.cos(lean), sl_ = Math.sin(lean);
+    /* torso frame: u forward, v up, from the hip joint, leaning into the walk */
+    const T = (u, v) => [px + dir * (u * cl_ + v * sl_) * h, py - (v * cl_ - u * sl_) * h];
+    const L = (u, v) => [px + dir * u * h, feetY - v * h];       // ground frame
 
     const legs = [];
     for (let i = 0; i < 2; i++) {
-      const hip = [pelvis[0] + dir * 0.010 * h * (i === 0 ? 1 : -1), pelvis[1]];
-      const ank = [bx + dir * feet[i].lx, feetY - feet[i].lift - AN];
-      legs.push([hip, ik(hip, ank, L1, L2, dir), ank]);
+      const hip = L(hipU[i], hipH);
+      const ank = L(feet[i].ax, feet[i].ay);
+      legs.push([hip, ik(hip, ank, G.thigh * h, G.shin * h, dir), ank]);
     }
+    const shoes = feet.map(f => SHOE.map(p => { const q = footPt(f, p); const s = L(q[0], q[1]); if (p[2]) s.push(1); return s; }));
 
-    /* arms: swing by FK, then the hand is pulled to a wrap target and the
-       elbow re-solved by IK, so the limb never stretches mid-transition */
+    /* arms swing against the legs, the forward hand lifting at the elbow
+       (contact frames), and are pulled to the wrap target for the hug */
     const arms = [];
     const wrap = [[cx + 0.014 * figH, feetY - 0.640 * figH],
                   [cx - 0.050 * figH, feetY - 0.685 * figH]];
+    const AMP = 0.28;
     for (let i = 0; i < 2; i++) {
-      const sw = feet[i].lx / (0.6 * S);
-      const th = -0.34 * sw * (1 - stand);
-      const bend = (0.16 + 0.34 * Math.max(0, -sw)) * (1 - stand) + 0.20 * stand;
-      const sh = [neck[0] - dir * 0.004 * h, neck[1] + 0.052 * h];
-      const ex = sh[0] + dir * Math.sin(th) * G.upper * h;
-      const ey = sh[1] + Math.cos(th) * G.upper * h;
-      const t2 = th + bend;
-      let hd = [ex + dir * Math.sin(t2) * G.fore * h, ey + Math.cos(t2) * G.fore * h];
-      if (hug > 0.0005) hd = [hd[0] + (wrap[i][0] - hd[0]) * hug,
-                              hd[1] + (wrap[i][1] - hd[1]) * hug];
-      arms.push([sh, ik(sh, hd, G.upper * h, G.fore * h, 1), hd]);
+      const sw = -Math.cos(2 * Math.PI * (frs[i] - 0.06));         // +1 forward
+      const a = lerp((sw > 0 ? 0.40 : 1) * AMP * sw + 0.02, 0.02, stand);
+      const bend = lerp(0.10 + 0.62 * sm(sw), 0.12, stand);
+      const sh = T(-0.006 + 0.008 * sw * walk, G.shoulderV);
+      const el = [sh[0] + dir * Math.sin(a) * G.upper * h, sh[1] + Math.cos(a) * G.upper * h];
+      let hd = [el[0] + dir * Math.sin(a + bend) * G.fore * h, el[1] + Math.cos(a + bend) * G.fore * h];
+      if (hug > 0.0005) hd = [lerp(hd[0], wrap[i][0], hug), lerp(hd[1], wrap[i][1], hug)];
+      arms.push([sh, ik(sh, hd, G.upper * h, G.fore * h, -dir), hd]);
     }
 
-    return { pelvis, neck, head, legs, arms, feet, dir, h };
+    /* skirt hem rides on the thighs, so the pencil skirt stretches with the stride */
+    let hemF = null, hemB = null;
+    for (const [hip, knee] of legs) {
+      const n = fwdNormal(hip, knee, dir), t = 0.170 / G.thigh;
+      const q = [hip[0] + (knee[0] - hip[0]) * t, hip[1] + (knee[1] - hip[1]) * t];
+      const f = [q[0] + n[0] * 0.035 * h, q[1] + n[1] * 0.035 * h];
+      const b = [q[0] - n[0] * 0.040 * h, q[1] - n[1] * 0.040 * h];
+      if (!hemF || (f[0] - hemF[0]) * dir > 0) hemF = f;
+      if (!hemB || (b[0] - hemB[0]) * dir < 0) hemB = b;
+    }
+
+    /* ponytail trails and swings twice a stride, a beat behind the bob */
+    const tail = (-0.05 - 0.06 * Math.sin(4 * Math.PI * cyc + 1.2)) * walk;
+    const wave = 4 * Math.PI * cyc;
+
+    return { pelvis: [px, py], neck: T(0, 0.330), head: T(0.012, 0.432), T,
+             legs, arms, shoes, feet, hemF, hemB, tail, wave, walk, dir, h };
   }
 
-  /* She is built solid on her own layer first, so each part genuinely covers
-     the one behind it, then that layer is composited once with a single glow.
-     Drawing her limb by limb straight to the scene made every joint translucent
-     and every overlap read as a seam. Three flat tones carry the depth instead
-     of three alphas: near limb, body, far limb. */
-  const TONE = { near: 'rgb(255,253,245)', core: 'rgb(231,229,221)', far: 'rgb(176,174,166)' };
-
-  function chain(g, pts, w, col) {
-    g.strokeStyle = col; g.lineWidth = w; g.lineCap = 'round'; g.lineJoin = 'round';
-    g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
-    for (let i = 1; i < pts.length; i++) g.lineTo(pts[i][0], pts[i][1]);
-    g.stroke();
+  /* unit normal of a segment, turned to face where she is walking */
+  function fwdNormal(a, b, dir) {
+    const dx = b[0] - a[0], dy = b[1] - a[1], d = Math.hypot(dx, dy) || 1e-6;
+    let nx = -dy / d, ny = dx / d;
+    if (nx * dir < 0) { nx = -nx; ny = -ny; }
+    return [nx, ny];
   }
 
-  function shape(g, build, col) {
-    g.fillStyle = col; g.beginPath(); build(g); g.closePath(); g.fill();
+  /* She is built solid on her own layer, every part in the one white, so the
+     pieces fuse into a single unbroken silhouette, then that layer is
+     composited once with a single glow. */
+  const TONE = 'rgb(255,253,245)';
+
+  /* closed curve through the midpoints, so corners round off; a point
+     flagged with a third value 1 stays a hard corner */
+  function smoothPath(g, pts) {
+    const n = pts.length, mid = (a, b) => [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+    const m0 = mid(pts[n - 1], pts[0]);
+    g.moveTo(m0[0], m0[1]);
+    for (let i = 0; i < n; i++) {
+      const p = pts[i], m = mid(p, pts[(i + 1) % n]);
+      if (p[2]) { g.lineTo(p[0], p[1]); g.lineTo(m[0], m[1]); }
+      else g.quadraticCurveTo(p[0], p[1], m[0], m[1]);
+    }
+    g.closePath();
   }
 
-  function footShape(g, P, i, col, thick) {
-    const h = P.h, dir = P.dir, ank = P.legs[i][2], ang = P.feet[i].ang;
-    const hx = ank[0] - dir * 0.016 * h, hy = ank[1] + 0.020 * h;
-    const tx = ank[0] + dir * Math.cos(ang) * G.footL * h;
-    const ty = ank[1] + 0.020 * h - Math.sin(ang) * G.footL * h;
-    shape(g, gg => {
-      gg.moveTo(hx, hy - 0.024 * h); gg.lineTo(hx, hy);
-      gg.lineTo(tx, ty); gg.lineTo(tx, ty - thick * h);
-    }, col);
+  function fill(g, pts, col) { g.fillStyle = col; g.beginPath(); smoothPath(g, pts); g.fill(); }
+
+  const off = (p, n, k) => [p[0] + n[0] * k, p[1] + n[1] * k];
+  const along = (a, b, t) => [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
+
+  /* thigh, knee, a calf that swells behind the shin, a slim ankle */
+  function legShape(g, P, i, col) {
+    const [H, K, A] = P.legs[i], h = P.h, d = P.dir;
+    const nT = fwdNormal(H, K, d), nS = fwdNormal(K, A, d);
+    const kl = Math.hypot(nT[0] + nS[0], nT[1] + nS[1]) || 1;
+    const nk = [(nT[0] + nS[0]) / kl, (nT[1] + nS[1]) / kl];
+    fill(g, [
+      off(H, nT, 0.042 * h), off(along(H, K, 0.5), nT, 0.032 * h), off(K, nk, 0.018 * h),
+      off(along(K, A, 0.45), nS, 0.015 * h), off(A, nS, 0.009 * h),
+      off(A, nS, -0.010 * h), off(along(K, A, 0.30), nS, -0.026 * h), off(K, nk, -0.020 * h),
+      off(along(H, K, 0.5), nT, -0.036 * h), off(H, nT, -0.050 * h)
+    ], col);
+    fill(g, P.shoes[i], col);
   }
 
-  /* shoulders to hem in one unbroken curve */
-  function girlShape(g, P) {
-    const h = P.h, d = P.dir;
-    const px = P.pelvis[0], py = P.pelvis[1], nx = P.neck[0], ny = P.neck[1];
-    const sway = d * (P.legs[0][2][0] - px) * 0.13;
-    const hem = py + 0.150 * h;
-    g.moveTo(nx - 0.055 * h, ny + 0.020 * h);
-    g.quadraticCurveTo(nx - 0.063 * h, ny + 0.170 * h, px - 0.044 * h, py - 0.080 * h);
-    g.quadraticCurveTo(px - 0.066 * h, py + 0.020 * h, px - 0.112 * h + sway, hem);
-    g.quadraticCurveTo(px + 0.006 * h + sway, hem + 0.046 * h, px + 0.124 * h + sway, hem);
-    g.quadraticCurveTo(px + 0.068 * h, py + 0.020 * h, px + 0.044 * h, py - 0.080 * h);
-    g.quadraticCurveTo(nx + 0.063 * h, ny + 0.170 * h, nx + 0.055 * h, ny + 0.020 * h);
-    g.quadraticCurveTo(nx, ny + 0.062 * h, nx - 0.055 * h, ny + 0.020 * h);
+  function armShape(g, P, i, col) {
+    const [Sh, E, Wr] = P.arms[i], h = P.h, d = P.dir;
+    const nU = fwdNormal(Sh, E, d), nF = fwdNormal(E, Wr, d);
+    fill(g, [
+      [Sh[0], Sh[1] - 0.030 * h],
+      off(Sh, nU, 0.032 * h), off(E, nU, 0.021 * h), off(Wr, nF, 0.012 * h),
+      off(Wr, nF, -0.013 * h), off(E, nU, -0.023 * h), off(Sh, nU, -0.034 * h)
+    ], col);
+    const ang = Math.atan2(Wr[1] - E[1], Wr[0] - E[0]);
+    const hx = Wr[0] + Math.cos(ang) * 0.016 * h - nF[0] * 0.002 * h;
+    const hy = Wr[1] + Math.sin(ang) * 0.016 * h - nF[1] * 0.002 * h;
+    g.fillStyle = col; g.beginPath();
+    g.ellipse(hx, hy, 0.022 * h, 0.012 * h, ang, 0, 6.2832); g.fill();
   }
 
-  /* falls over the shoulders and swallows the neck join */
-  function girlHair(g, P) {
-    const h = P.h, R = G.headR * h, b = -P.dir;
-    const hx = P.head[0], hy = P.head[1];
-    g.moveTo(hx - b * 0.016 * h, hy - R * 0.92);
-    g.quadraticCurveTo(hx + b * 0.058 * h, hy - R * 1.28, hx + b * 0.076 * h, hy - R * 0.05);
-    g.quadraticCurveTo(hx + b * 0.090 * h, hy + R * 1.70, hx + b * 0.052 * h, hy + R * 3.10);
-    g.quadraticCurveTo(hx + b * 0.016 * h, hy + R * 2.85, hx - b * 0.010 * h, hy + R * 2.35);
-    g.quadraticCurveTo(hx - b * 0.030 * h, hy + R * 1.20, hx - b * 0.016 * h, hy - R * 0.92);
-  }
+  /* fitted jacket: shoulders, bust, nipped waist, a short flare over the hips */
+  const JACKET = [
+    [0.020, 0.352], [0.040, 0.330], [0.052, 0.290], [0.058, 0.262], [0.074, 0.226], [0.054, 0.186],
+    [0.042, 0.134], [0.064, 0.064], [0.061, 0.042, 1],
+    [-0.078, 0.042, 1], [-0.075, 0.066], [-0.052, 0.134], [-0.066, 0.212],
+    [-0.070, 0.280], [-0.062, 0.330], [-0.040, 0.346], [-0.022, 0.356]
+  ];
 
-  /* legs go down before the skirt goes on, so only what clears the hem shows */
+  /* profile, from the crown round the face to the nape */
+  const HEAD = [
+    [0.000, 0.067], [0.040, 0.052], [0.054, 0.022], [0.057, 0.004], [0.069, -0.019],
+    [0.056, -0.027], [0.059, -0.035], [0.054, -0.041], [0.057, -0.047], [0.049, -0.061],
+    [0.028, -0.069], [0.006, -0.056], [-0.030, -0.050], [-0.056, -0.012], [-0.050, 0.044]
+  ];
+
+  /* gathered high at the crown, falling in loose waves past the shoulders */
+  const TAIL = [
+    [0.006, 0.010], [-0.026, 0.018], [-0.052, -0.006], [-0.056, -0.058], [-0.036, -0.098],
+    [-0.058, -0.142], [-0.046, -0.188], [-0.060, -0.214], [-0.028, -0.236, 1], [-0.018, -0.196],
+    [-0.024, -0.150], [-0.004, -0.106], [-0.018, -0.062], [-0.006, -0.026], [0.012, -0.010]
+  ];
+
   function girlLayer(P, part) {
-    const g = figL.x, h = P.h;
+    const g = figL.x, h = P.h, d = P.dir, T = P.T;
     g.globalCompositeOperation = 'source-over';
     g.globalAlpha = 1;
     g.clearRect(0, 0, W, H);
 
-    if (part === 'arm') { chain(g, P.arms[0], 0.036 * h, TONE.near); return; }
+    if (part === 'arm') { armShape(g, P, 0, TONE); return; }
 
-    chain(g, P.legs[1], 0.040 * h, TONE.far);
-    footShape(g, P, 1, TONE.far, 0.014);
-    chain(g, P.arms[1], 0.032 * h, TONE.far);
+    legShape(g, P, 1, TONE);
+    armShape(g, P, 1, TONE);
+    legShape(g, P, 0, TONE);
 
-    chain(g, P.legs[0], 0.045 * h, TONE.near);
-    footShape(g, P, 0, TONE.near, 0.016);
+    /* skirt over both thighs, hem pinned to them */
+    const top = [T(0.056, 0.050), T(-0.072, 0.050)];
+    const seat = T(-0.080, -0.040), front = T(0.056, -0.060);
+    g.fillStyle = TONE; g.beginPath();
+    g.moveTo(top[0][0], top[0][1]);
+    g.lineTo(top[1][0], top[1][1]);
+    g.quadraticCurveTo(seat[0], seat[1], P.hemB[0], P.hemB[1]);
+    g.quadraticCurveTo((P.hemB[0] + P.hemF[0]) / 2, (P.hemB[1] + P.hemF[1]) / 2 + 0.004 * h, P.hemF[0], P.hemF[1]);
+    g.quadraticCurveTo(front[0], front[1], top[0][0], top[0][1]);
+    g.closePath(); g.fill();
 
-    const nx = P.neck[0], ny = P.neck[1];
-    chain(g, [[nx, ny + 0.060 * h], [nx + P.dir * 0.010 * h, ny - 0.030 * h]], 0.030 * h, TONE.core);
+    fill(g, JACKET.map(p => { const q = T(p[0], p[1]); if (p[2]) q.push(1); return q; }), TONE);
 
-    shape(g, gg => girlShape(gg, P), TONE.core);
-    shape(g, gg => girlHair(gg, P), TONE.core);
+    /* neck, then the ponytail behind the head */
+    const hc = P.head;
+    const H2 = (u, v) => [hc[0] + d * u * 0.93 * h, hc[1] - v * 0.93 * h];
+    fill(g, [T(0.020, 0.330), H2(0.024, -0.050), H2(-0.024, -0.044), T(-0.022, 0.336)], TONE);
 
-    const R = G.headR * h;
-    g.fillStyle = TONE.near;
-    g.beginPath(); g.ellipse(P.head[0], P.head[1], R * 0.94, R, 0, 0, 6.2832); g.fill();
+    const tie = [-0.050, 0.044];
+    fill(g, TAIL.map((p, k) => {
+      const depth = c01(-p[1] / 0.236);
+      const sway = Math.sin(P.wave - depth * 2.6) * 0.010 * depth * P.walk;
+      const r = rot(p[0] + sway, p[1], P.tail);
+      const q = H2(tie[0] + r[0], tie[1] + r[1]); if (p[2]) q.push(1); return q;
+    }), TONE);
+
+    fill(g, HEAD.map(p => H2(p[0], p[1])), TONE);
   }
 
   function girlBox(P, pad) {
@@ -564,8 +700,8 @@
                        x1 = Math.max(x1, q[0]); y1 = Math.max(y1, q[1]); };
     for (const L of P.legs) L.forEach(add);
     for (const A of P.arms) A.forEach(add);
+    for (const s of P.shoes) s.forEach(add);
     add(P.pelvis); add(P.neck); add(P.head);
-    add([P.pelvis[0], P.pelvis[1] + 0.20 * P.h]);
     return [x0 - pad, y0 - pad, x1 + pad, y1 + pad];
   }
 
@@ -670,13 +806,13 @@
 
     /* her position: the gait is driven by distance walked, never by a timer,
        which is what keeps the planted foot from sliding */
-    const girlH = figH * 1.10;
+    const girlH = figH * 0.95;
     const gx = W * 1.12 + (cx + figH * 0.13 - W * 1.12) * walkT;
     if (prevGx === null) prevGx = gx;
     travel += Math.abs(gx - prevGx);
     prevGx = gx;
     const stand = Math.max(hugT, sm((walkT - 0.9) / 0.1));
-    const P = girlPose(girlH, travel, gx, -1, stand, hugT);
+    const P = girlPose(girlH, travel, gx, -1, stand, hugT, W * 1.12 - (cx + figH * 0.13));
     const girlLightR = figH * (0.95 + 0.9 * whiteT + 3.2 * dayT);
 
     /* ---- lights ---- */

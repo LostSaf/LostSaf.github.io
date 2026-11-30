@@ -97,7 +97,8 @@ const ROOMS = {
       <span class="app__body"><span class="app__icon">${icon(p.icon)}</span><b>${esc(p.title)}</b><span>${esc(p.short)}</span></span>
     </a>`).join('')}</div>`,
 
-  arcade: () => onFloor('arcade').map((p) => `
+  arcade: () => `
+    <div class="scores" ${W} aria-hidden="true"><b>HIGH SCORES</b><span><i>CANDIEZ</i><em>10M+ PLAYS</em></span><span><i>TIDES</i><em>23 CAVES</em></span><span><i>TIDES</i><em>8 BOSSES</em></span><span><i>ULTIMATE</i><em>81 SQUARES</em></span><span><i>PENCILBOX</i><em>3 GAMES</em></span><span><i>CREATURES</i><em>4 PLAYER CO-OP</em></span></div>` + onFloor('arcade').map((p) => `
     <a class="obj cab" href="${hrefOf(p)}" data-slug="${p.slug}" style="--marquee:${p.cabinet.marquee};--side:${p.cabinet.side}" ${W}>
       <span class="cab__art">
         <span class="cab__marquee">${esc(p.marquee || p.title)}</span>
@@ -117,7 +118,6 @@ const ROOMS = {
         <span class="cab__face"><span class="cab__screen"><b>Out of order</b></span><span class="cab__deck"><i class="stick"></i><i class="btn"></i></span><span class="cab__base"><i></i></span></span></span>
       <span class="placard"><b>Earlier: ${esc(e.title)}</b><span>${esc(e.text)}</span></span>
     </div>`).join('') + `
-    <div class="scores" ${W} aria-hidden="true"><b>HIGH SCORES</b><span><i>CANDIEZ</i><em>10M+ PLAYS</em></span><span><i>TIDES</i><em>23 CAVES</em></span><span><i>TIDES</i><em>8 BOSSES</em></span><span><i>TIDES</i><em>5 SEAS</em></span><span><i>CREATURES</i><em>4 PLAYER CO-OP</em></span></div>
     <button class="egg coins" type="button" data-egg="coins" ${W} aria-label="A change machine. Click for a credit">
       <span class="coins__top">CHANGE</span><span class="coins__slot"></span><span class="coins__count">CREDIT 00</span><i class="coins__coin"></i></button>`,
 

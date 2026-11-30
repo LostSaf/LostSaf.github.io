@@ -37,7 +37,7 @@ export const me = {
 export const floors = [
   { id: 'studio', no: '7', name: 'Studio', blurb: 'Websites, and the machinery behind them.' },
   { id: 'lab', no: '6', name: 'Lab', blurb: 'Browser extensions and AI tools.' },
-  { id: 'arcade', no: '5', name: 'Arcade', blurb: 'Games: Roblox in Luau, and Unity in C#.' },
+  { id: 'arcade', no: '5', name: 'Arcade', blurb: 'Games: Roblox in Luau, Unity in C#, and puzzles for the browser.' },
   { id: 'study', no: '4', name: 'Study', blurb: 'Study tools: Anki add-ons and a tooth trainer. Boba and Aloe sleep on the desk.' },
   { id: 'gifts', no: '3', name: 'Gifts', blurb: 'Websites I made for my girlfriend.' },
   { id: 'atelier', no: '2', name: 'Atelier', blurb: 'Fashion: creative direction and styling.' },
@@ -492,6 +492,59 @@ projects.push(
     hard: [],
     numbers: [['4', 'people'], ['66 MB', 'download'], ['1', 'very patient mom']],
   },
+  {
+    slug: 'pencilbox-puzzles', floor: 'arcade',
+    title: 'Pencilbox Puzzles',
+    marquee: 'Pencilbox',
+    short: 'Three pencil and paper logic games, a brand new board every time, and every one solvable by reasoning.',
+    year: '2026', role: 'Solo',
+    tags: ['JavaScript', 'Puzzle generation', 'Game design', 'HTML'],
+    screen: M('pencilbox/screen.jpg'),
+    cabinet: { marquee: '#ffd84a', side: '#2b3a67' },
+    lede:
+      'Linesweeper, Mines and Picture Cross, generated fresh every time you play. Each board has exactly one answer, and you can reach it by thinking it through, so Mines never makes you guess. Four levels each, from a 5 by 5 picture to a 16 by 16 minefield with 50 mines.',
+    media: [
+      { type: 'image', src: M('pencilbox/menu.jpg'), caption: 'Three games, each previewed on its card' },
+      { type: 'image', src: M('pencilbox/linesweeper.jpg'), caption: 'Linesweeper: one closed loop, and numbers that count how many neighbours it touches' },
+      { type: 'image', src: M('pencilbox/picture-cross.jpg'), caption: 'Picture Cross, half solved: clues fade as their line is met' },
+    ],
+    demos: [{ id: 'pencilbox', title: 'Play it', note: 'The whole game. Pick a puzzle and a level; every board is new.' }],
+    built: [
+      'Puzzle generators for all three games, each seeded, numbered and checked so a board has one answer.',
+      'Linesweeper boards built from a random loop, with clues taken away while the answer stays unique.',
+      'Mines with no guessing: your first dig is always safe, and a mine you hit can be taken back.',
+      'Picture Cross clues that fade once their row or column is right, and drags that lock to a line so you can paint quickly.',
+      'Undo, hints, a timer, sound and confetti, and it works with a mouse, a finger or the keyboard.',
+      'One HTML file with no libraries.',
+    ],
+    hard: [],
+    numbers: [['3', 'games'], ['4', 'levels each'], ['1', 'answer a board']],
+  },
+  {
+    slug: 'ultimate-tic-tac-toe', floor: 'arcade',
+    title: 'Ultimate Tic Tac Toe',
+    marquee: 'Ultimate Tic Tac Toe',
+    short: 'Nine boards, one winner. Play a friend on one screen or a computer that thinks ahead.',
+    year: '2026', role: 'Solo',
+    tags: ['JavaScript', 'Monte Carlo tree search', 'Web Audio', 'Game design'],
+    screen: M('uttt/screen.jpg'),
+    cabinet: { marquee: '#ff6b6b', side: '#24305e' },
+    lede:
+      'Tic tac toe on a board made of nine boards. Where you play sends your opponent: take the top right square of a small board and they must answer in the top right board. Win three small boards in a row to win the game. Play a friend on the same screen, or the computer at three levels.',
+    media: [
+      { type: 'image', src: M('uttt/game.jpg'), caption: 'Mid game: X has been sent to the right hand board' },
+    ],
+    demos: [{ id: 'uttt', title: 'Play it', note: 'The whole game. Two players on one screen, or against the computer.' }],
+    built: [
+      'A computer player that runs Monte Carlo tree search in a Web Worker, so it thinks without freezing the page.',
+      'Three levels, and a computer that talks trash about what just happened.',
+      'Every sound synthesised with Web Audio, and a looping soundtrack written in code.',
+      'Undo, a running score, and the first player alternating each game.',
+      'One HTML file with no libraries.',
+    ],
+    hard: [],
+    numbers: [['9', 'boards'], ['81', 'squares'], ['3', 'computer levels']],
+  },
 
   // ---------------------------------------------------------------- gifts
   {
@@ -514,15 +567,17 @@ projects.push(
   {
     slug: 'alone', floor: 'gifts', seal: '#3a2b6b',
     title: 'alone',
-    short: 'A story you light yourself. His shadow holds what loneliness says, until someone is there.',
+    short: 'A story you light yourself. His shadow holds what loneliness says, until she walks in.',
     year: '2026', role: 'Solo',
     tags: ['Canvas', 'Shadow casting', 'Interaction', 'HTML'],
     lede:
-      'A night, one figure, and a light you hold. Wherever you point it, his shadow falls away from you, and the words living in that shadow (no one is coming, nobody asked, it never stops) only survive where it is still dark. Bring the light round and they wash out, and he is not alone any more.',
+      'A night, one figure, and a light you hold. Wherever you point it, his shadow falls away from you, and the words living in that shadow (no one is coming, nobody asked, it never stops) only survive where it is still dark. Hold the light behind him and she walks in out of the dark, puts her arms around him, and the night gives way to a field in daylight.',
     media: [],
     demos: [{ id: 'alone', title: 'Hold the light', note: 'The piece itself. Move your cursor, or your finger, to move the light.' }],
     built: [
-      'Shadows cast from your light by real geometry: the figure and the flowers are shapes, and their shadows are projected away from wherever your light is.',
+      'Shadows cast from your light by real geometry: the figures and the flowers are shapes, and their shadows are projected away from wherever your light is.',
+      'A walk animated from a real gait cycle: heel strike, toe off, a pelvis that turns with the stride, arms swinging against the legs, a ponytail a beat behind.',
+      'Her walk turning into a hug, and the whole scene washing white before the day comes up.',
       'Words drawn inside the shadow and masked by it, so the light really does erase them.',
       'Night giving way to a warm noon haze as the story moves on, with a vignette that dissolves with the dark.',
       'Depth layering, so flowers rooted nearer than the figure grow up over his feet.',
@@ -609,7 +664,7 @@ export const fashion = {
 // Every skill points at where it was used.
 export const skills = [
   { group: 'Web', items: [
-    ['JavaScript', ['written-in-real-stars', 'ad-factory', 'boba-and-aloe', 'boba-3d', 'bigger-card-images']],
+    ['JavaScript', ['written-in-real-stars', 'ad-factory', 'boba-and-aloe', 'boba-3d', 'bigger-card-images', 'pencilbox-puzzles', 'ultimate-tic-tac-toe']],
     ['WebGL and GLSL', ['written-in-real-stars']],
     ['three.js', ['written-in-real-stars']],
     ['Canvas', ['ad-factory', 'alone']],
@@ -628,7 +683,7 @@ export const skills = [
     ['Rojo, Selene, StyLua', ['tides-of-qingdao', 'creature-collector']],
     ['Procedural animation', ['tides-of-qingdao']],
     ['Server authority', ['creature-collector', 'tides-of-qingdao', 'written-in-real-stars']],
-    ['Game design', ['tides-of-qingdao', 'creature-collector', 'bonk-a-brainrot']],
+    ['Game design', ['tides-of-qingdao', 'creature-collector', 'bonk-a-brainrot', 'pencilbox-puzzles', 'ultimate-tic-tac-toe']],
   ]},
   { group: 'Everything else', items: [
     ['Python', ['bigger-card-images', 'boba-and-aloe', 'study-cat-mac', 'ad-factory', 'toothid', 'agent', 'meme-mirror']],
