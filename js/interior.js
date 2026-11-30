@@ -752,4 +752,143 @@ function paintNaves() {
   });
   root.setProperty('--gb-gifts', blindArcade(64, 30, { wall: PALE, light: PALE_L, mold: FRAME, niche: '#b9a6b0' }));
   root.setProperty('--gg-gifts', tile(16, 10, (px) => { for (let y = 0; y < 10; y++) for (let x = 0; x < 16; x++) { const dx = Math.abs((x % 8) - 3.5), dy = Math.abs((y % 10) - 4.5); px(x, y, y === 0 ? '#f3eee2' : dx + dy < 3 ? '#c8506e' : dx + dy < 4 ? '#8a2a44' : '#ece4d4'); } }));
+  // ---- lab: a fan vaulted cloister. Perpendicular panelling on the walls, fans of ribs springing
+  // from each shaft overhead, and along the floor, traceried openings onto the garden
+  const SH = ['#f3eee2', '#d6cfbf', '#a39a87'];
+  const panel = (x, y) => {
+    const xx = x % 8, yy = y % 30;
+    if (x % 64 < 3) return SH[x % 64];
+    if (xx === 3) return PALE_M;
+    if (xx === 4) return PALE_L;
+    if (yy === 0) return PALE_M;
+    if (yy === 1) return PALE_L;
+    const r = yy - 2;
+    if (r >= 0 && r < 4 && Math.abs(Math.abs(((x + 4) % 8) - 3.5) - (3.2 - r * 0.8)) < 0.55) return PALE_M;
+    return PALE;
+  };
+  setTile('--gf-lab', 64, 60, (px) => { for (let y = 0; y < 60; y++) for (let x = 0; x < 64; x++) px(x, y, panel(x, y)); });
+  setTile('--gt-lab', 64, 56, (px) => {
+    for (let y = 0; y < 56; y++) for (let x = 0; x < 64; x++) {
+      const X = x + 0.5, Y = y + 0.5;
+      let c = H2(x, y) % 11 === 0 ? '#c4bcaa' : '#cdc5b3';
+      for (const sx of [0, 64]) {
+        const d = Math.hypot(X - sx, Y - 58);
+        if (d < 45) {
+          const a = (Math.atan2(58 - Y, Math.abs(X - sx)) / (Math.PI / 2)) * 9;
+          const rib = Math.abs(a - Math.round(a)) * (d / 9) < 0.5 && d > 6;
+          const ring = [14, 24, 34].some((r) => Math.abs(d - r) < 0.55);
+          c = d > 43.8 ? INK : rib || ring ? PALE_M : d > 36 && Math.abs(((a % 1) + 1) % 1 - 0.5) < 0.18 ? PALE_M : d > 34 ? PALE_L : '#e0d9ca';
+        }
+      }
+      const b = Math.hypot(X - 32, Y - 9);
+      if (b < 4.6) c = b < 1.6 ? '#d9a93a' : b < 3.4 ? FRAME : b < 4 ? PALE_M : INK;
+      if (x < 3 && y > 46) c = y === 47 ? INK : SH[x];
+      px(x, y, c);
+    }
+  });
+  setTile('--gb-lab', 64, 34, (px) => {
+    for (let y = 0; y < 34; y++) for (let x = 0; x < 64; x++) {
+      const X = x + 0.5, Y = y + 0.5;
+      let c = ashlar(x, y, PALE, PALE_L, PALE_M, 16);
+      if (x < 3) c = SH[x];
+      else if (y >= 31) c = y === 31 ? PALE_L : y === 32 ? FRAME : INK;
+      else if (inArch(X, Y, 8, 56, 16, 40)) {
+        const sub = inArch(X, Y, 8, 31.5, 21, 20) || inArch(X, Y, 32.5, 56, 21, 20), quat = Math.hypot(X - 32, Y - 8.5) < 3;
+        if ((x === 31 || x === 32) && Y > 12) c = PALE_M;
+        else if (!sub && !quat && Y < 21) c = Math.abs(Math.hypot(X - 32, Y - 8.5) - 3.5) < 0.6 ? PALE_M : FRAME;
+        else if (Math.hypot(X - 45, Y - 20) < 5.5 && Y < 25) c = (x + y) % 3 ? '#4f7a34' : '#5f8f3e';
+        else if (Y > 23) c = (x + y * 2) % 5 ? '#6f9a45' : '#5f8a3a';
+        else c = Y < 12 ? '#a9cdea' : '#c4def0';
+      } else if (inArch(X, Y, 6.5, 57.5, 16, 42)) c = INK;
+      px(x, y, c);
+    }
+  });
+  root.setProperty('--gg-lab', tile(16, 10, (px) => { for (let y = 0; y < 10; y++) for (let x = 0; x < 16; x++) px(x, y, y === 0 ? '#e6e0d2' : x === 15 || y === 9 ? '#a39a87' : (x + y) % 9 ? '#cfc8b8' : '#c4bcaa'); }));
+
+  // ---- study: carved oak choir stalls. Linenfold panelling, pinnacled canopies along the top,
+  // and the stalls themselves along the floor, poppyheads on the arms
+  const OAK = ['#6e4a2c', '#8a5e36', '#a7743f', '#8a5e36', '#6e4a2c', '#5a3a22'];
+  setTile('--gf-study', 64, 40, (px) => {
+    for (let y = 0; y < 40; y++) for (let x = 0; x < 64; x++) {
+      const xx = x % 16;
+      let c;
+      if (xx < 2 || y < 2 || y > 37) c = xx === 0 || y === 0 ? '#2e1d10' : '#4a301a';
+      else if (y < 5 || y > 34) c = (xx + y) % 3 === 0 ? '#5a3a22' : '#6e4a2c';
+      else c = OAK[(xx - 2) % OAK.length];
+      px(x, y, c);
+    }
+  });
+  setTile('--gt-study', 64, 72, (px) => {
+    for (let y = 0; y < 72; y++) for (let x = 0; x < 64; x++) {
+      const X = x + 0.5, Y = y + 0.5, x0 = Math.floor(x / 16) * 16, lx = X - x0;
+      let c = y % 8 === 7 || (x + (Math.floor(y / 8) % 2) * 8) % 16 === 15 ? '#2e262b' : '#3a3036';
+      const gable = Y >= 14 && Y <= 47 && Math.abs(lx - 8) <= ((Y - 14) / 33) * 7.2;
+      if (gable || (Y > 47 && Y < 60 && lx > 0.8 && lx < 15.2)) c = lx < 6 ? '#8a5e36' : lx > 10 ? '#5a3a22' : '#6e4a2c';
+      if (inArch(X, Y, x0 + 3.5, x0 + 12.5, 44, 9) && Y < 60) c = Math.hypot(lx - 8, Y - 50) < 2.6 ? '#d9a93a' : '#1e140c';
+      if (gable && Math.abs(Math.abs(lx - 8) - ((Y - 14) / 33) * 7.2) < 0.7) c = (y % 4 === 0) ? '#d9a26a' : '#3e2716';
+      if (Math.abs(lx - 8) < 0.6 && Y > 5 && Y < 14) c = '#a7743f';
+      if (Math.hypot(lx - 8, Y - 5) < 1.6) c = '#d9a93a';
+      if (lx < 1.2 && Y > 20 && Y < 60) c = '#4a301a';
+      if (lx < 1.2 && Y > 14 && Y <= 20) c = '#a7743f';
+      if (y >= 60) c = y === 60 ? INK : y === 61 ? '#d9a93a' : y === 71 ? INK : x % 4 < 2 && y > 66 ? '#4a301a' : '#6e4a2c';
+      px(x, y, c);
+    }
+  });
+  setTile('--gb-study', 64, 28, (px) => {
+    for (let y = 0; y < 28; y++) for (let x = 0; x < 64; x++) {
+      const xx = x % 16, X = (x % 16) + 0.5, Y = y + 0.5;
+      let c = null;
+      if (xx < 2 && y < 7) c = y < 3 ? (Math.hypot(X - 1, Y - 1.5) < 1.6 ? '#a7743f' : null) : '#6e4a2c';
+      if (y >= 6 && y < 10) c = y === 6 ? '#a7743f' : '#8a5e36';
+      else if (y === 10) c = INK;
+      else if (y > 10) {
+        const d = Math.hypot(X - 8, Y - 19), q = Math.min(Math.hypot(X - 8 - 2, Y - 19), Math.hypot(X - 8 + 2, Y - 19), Math.hypot(X - 8, Y - 19 - 2), Math.hypot(X - 8, Y - 19 + 2));
+        c = y === 27 ? INK : xx < 2 ? '#2e1d10' : d < 5 && Math.abs(q - 2) < 0.6 ? '#2e1d10' : '#4a301a';
+      }
+      if (c) px(x, y, c);
+    }
+  });
+  root.setProperty('--gg-study', tile(16, 10, (px) => { for (let y = 0; y < 10; y++) for (let x = 0; x < 16; x++) px(x, y, y === 0 ? '#a7743f' : y === 5 || (x === (y < 5 ? 11 : 4)) ? '#3e2716' : (x + y) % 6 ? '#6e4a2c' : '#7a5232'); }));
+
+  // ---- atelier: Venetian gothic in burgundy and gold. Quatrefoil roundels over ogee lights
+  // with a flame of gilt tracery in each head; gilded cresting above, a lozenge dado below
+  const QUAT = [[0, -3.6], [0, 3.6], [-3.6, 0], [3.6, 0]];
+  setTile('--gf-atelier', 48, 64, (px) => {
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 48; x++) {
+      const X = x + 0.5, Y = y + 0.5, cx = x < 24 ? 12 : 36;
+      let c = H2(x >> 1, y >> 1) % 9 === 0 ? '#6a1c2e' : '#5a1626';
+      if (y < 24) {
+        const d = Math.hypot(X - cx, Y - 12);
+        if (d < 11 && d >= 10) c = INK;
+        else if (d < 10 && d >= 8.8) c = '#d9a93a';
+        else if (d < 8.8) {
+          const lobe = QUAT.some(([a, b]) => Math.hypot(X - cx - a, Y - 12 - b) < 3.6), edge = QUAT.some(([a, b]) => Math.abs(Math.hypot(X - cx - a, Y - 12 - b) - 3.6) < 0.6);
+          c = d < 1.2 ? '#ffcf3f' : edge ? '#f0cc6c' : lobe ? '#8a2238' : '#3a0d18';
+        }
+      } else {
+        let w = -1;
+        if (Y >= 28 && Y < 42) { const t = (Y - 28) / 14; w = 7 * (t < 0.5 ? 2 * t * t : 1 - 2 * (1 - t) * (1 - t)); } else if (Y >= 42) w = 7;
+        const inside = Math.abs(X - cx) <= w && Y < 62;
+        if (inside) {
+          const flame = Y < 46 && Y > 31 && Math.abs((X - cx) - Math.sin((Y - 31) / 2.4) * 2.4) < 0.8;
+          c = flame ? '#f0cc6c' : x % 3 === 0 || y % 4 === 0 ? '#2a0f18' : ['#8a2238', '#d9a93a', '#5a1626', '#c8202f'][H2(x, y) % 4];
+        } else if (Math.abs(X - cx) <= w + 1.3 && Y >= 26.5 && Y < 63) c = '#d9a93a';
+        else if (Math.abs(X - cx) <= w + 2.3 && Y >= 25.5 && Y < 64) c = INK;
+      }
+      px(x, y, c);
+    }
+  });
+  setTile('--gt-atelier', 48, 22, (px) => {
+    for (let y = 0; y < 22; y++) for (let x = 0; x < 48; x++) {
+      const xx = x % 8, X = xx + 0.5, Y = y + 0.5;
+      let c = null;
+      if (y >= 15) c = y === 15 ? INK : y < 18 ? '#d9a93a' : y < 21 ? '#8a6a2a' : INK;
+      else if (Y > 4 && (Math.hypot(X - 4, Y - 8) < 2.6 || Math.hypot(X - 2, Y - 11) < 2 || Math.hypot(X - 6, Y - 11) < 2 || (Math.abs(X - 4) < 0.8 && Y > 10))) c = Y < 8 ? '#f0cc6c' : '#d9a93a';
+      if (c) px(x, y, c);
+    }
+  });
+  setTile('--gb-atelier', 48, 30, (px) => {
+    for (let y = 0; y < 30; y++) for (let x = 0; x < 48; x++) px(x, y, y < 3 ? (y === 0 ? INK : y === 1 ? '#f0cc6c' : '#8a6a2a') : y === 29 ? INK : (x + y) % 8 === 0 || (x - y + 64) % 8 === 0 ? '#b8862e' : '#4a1220');
+  });
+  root.setProperty('--gg-atelier', tile(16, 10, (px) => { for (let y = 0; y < 10; y++) for (let x = 0; x < 16; x++) { const d = Math.abs((x % 8) - 3.5) + Math.abs(y - 4.5); px(x, y, y === 0 ? '#f0cc6c' : d < 3 ? '#8a2238' : d < 3.8 ? '#d9a93a' : '#f1e7d6'); } }));
 }
