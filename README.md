@@ -8,7 +8,7 @@ Behind the building is a pixel sky that follows the day and night dial: mountain
 
 Every room is furnished for what happens in it, and each hides something to find, as does the roof. There are ten secrets in all, counted on the elevator panel once you find the first.
 
-Halfway up the side of the building a portal opens the first time you scroll past it. Go through and the whole building is pulled in after you: you land in a maze, made new every time, with things I have made wandering the corridors. Find the door and the building comes back out of the portal as a gothic cathedral, twin spires, rose window, stained glass and all; go through again to bring the brick back. The choice is kept in your browser.
+Halfway up the side of the building a portal opens the first time you scroll past it. Go through and the whole building is pulled in after you: you land in a maze, made new every time, with things I have made wandering the corridors. Find the door and the building comes back out of the portal as a gothic cathedral, twin spires, rose window, stained glass and all; go through again to bring the brick back. A reload always starts as brick.
 
 | Floor | What is in it |
 | --- | --- |
