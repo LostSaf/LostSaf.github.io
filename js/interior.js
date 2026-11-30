@@ -466,3 +466,121 @@ export async function pixelCats(boba, aloe) {
   };
   return { asleep: await draw(false), awake: await draw(true) };
 }
+
+// ------------------------------------------------------------------ the cathedral
+// Get out of the maze behind the portal and the building comes back as a gothic cathedral:
+// blackened sandstone outside, pale stone and stained glass inside, twin openwork spires and a
+// gable with a rose window on the roof, and a pinnacle at the end of every ledge. Painted
+// only the first time it is needed (js/gothic.js turns it on).
+let gothicPainted = false;
+export function paintGothic() {
+  if (gothicPainted) return;
+  gothicPainted = true;
+  const STONE = '#4d4855', STONE_L = '#655f6e', STONE_D = '#39343f', MORTAR = '#2b2731', DARK = '#1c1824';
+  const PALE = '#d6cfbf', PALE_L = '#e6e0d2', PALE_M = '#bcb3a1', FRAME = '#9a917e', LEAD = '#2a2433';
+  const hash = (a, b) => (((a * 73856093) ^ (b * 19349663)) >>> 0);
+
+  // outside: blackened sandstone in staggered courses, a little soot
+  root.setProperty('--g-stone', tile(16, 12, (px) => {
+    for (let y = 0; y < 12; y++) for (let x = 0; x < 16; x++) {
+      const c = y < 6 ? 0 : 1, yy = y % 6, joint = c ? (x === 3 || x === 11) : (x === 7 || x === 15);
+      px(x, y, yy === 5 || joint ? MORTAR : yy === 0 ? STONE_L : STONE);
+    }
+    [[5, 3], [12, 9], [2, 10], [9, 2]].forEach(([x, y]) => px(x, y, STONE_D));
+  }));
+
+  // inside: pale ashlar, and a lancet window of stained glass in every bay
+  const arch = (x, y, l, r, t) => (y >= t ? x >= l && x <= r : Math.hypot(x - l, y - t) <= r - l && Math.hypot(x - r, y - t) <= r - l);
+  const gwall = (accent) => tile(64, 100, (px) => {
+    const glass = [accent, '#2b44e0', '#c8202f', '#ffcf3f', '#2f8f4e', '#8e5bd6', '#1f8a9a', '#2b44e0', '#c8202f'];
+    for (let y = 0; y < 100; y++) for (let x = 0; x < 64; x++) {
+      const c = Math.floor(y / 8), yy = y % 8, xx = (x + (c % 2) * 8) % 16;
+      px(x, y, yy === 7 || xx === 15 ? PALE_M : yy === 0 ? PALE_L : PALE);
+    }
+    const L = 24, R = 40, T = 28, B = 72;
+    for (let y = 4; y <= B + 4; y++) for (let x = L - 5; x <= R + 5; x++) {
+      const X = x + 0.5, Y = y + 0.5;
+      const outer = arch(X, Y, L - 3, R + 3, T) && Y <= B + 1, inner = arch(X, Y, L, R, T) && Y <= B;
+      const rim = !outer && (arch(X + 1, Y, L - 3, R + 3, T) || arch(X - 1, Y, L - 3, R + 3, T) || arch(X, Y + 1, L - 3, R + 3, T)) && Y <= B + 1;
+      if (rim) px(x, y, INK);
+      else if (inner) px(x, y, x === 32 || x % 4 === 0 || (y - T) % 6 === 0 ? LEAD : glass[hash(x >> 2, Math.floor((y - T) / 6) + 9) % glass.length]);
+      else if (outer) px(x, y, x < 32 ? lit(FRAME, 0.18) : FRAME);
+    }
+    for (let x = L - 5; x <= R + 5; x++) { px(x, B + 2, FRAME); px(x, B + 3, PALE_M); px(x, B + 4, INK); }
+  });
+  for (const [id, c] of Object.entries(ROOM)) root.setProperty(`--g-wall-${id}`, gwall(c.accent));
+  // plain ashlar, for the project pages, where text runs straight across the wall
+  root.setProperty('--g-ashlar', tile(32, 16, (px) => {
+    for (let y = 0; y < 16; y++) for (let x = 0; x < 32; x++) {
+      const yy = y % 8, xx = (x + (Math.floor(y / 8) % 2) * 8) % 16;
+      px(x, y, yy === 7 || xx === 15 ? PALE_M : yy === 0 ? PALE_L : PALE);
+    }
+  }));
+
+  // the floor: black and white marble, and a stone plinth along the wall
+  root.setProperty('--g-floor', tile(16, 10, (px) => {
+    for (let y = 0; y < 10; y++) for (let x = 0; x < 16; x++) px(x, y, ((x >> 3) + (y >= 5 ? 1 : 0)) % 2 ? '#56505f' : '#e6dfcf');
+    for (let x = 0; x < 16; x++) px(x, 0, '#f3eee2');
+  }));
+  root.setProperty('--g-base', tile(8, 4, (px) => { for (let x = 0; x < 8; x++) { px(x, 0, PALE_L); px(x, 1, FRAME); px(x, 2, FRAME); px(x, 3, INK); } }));
+
+  // the parapet becomes a balustrade of quatrefoils
+  root.setProperty('--g-rail', tile(12, 9, (px) => {
+    for (let y = 0; y < 9; y++) for (let x = 0; x < 12; x++) px(x, y, y < 2 ? STONE_L : y > 6 ? STONE_D : STONE);
+    for (const [x, y] of [[5, 3], [6, 3], [4, 4], [5, 4], [6, 4], [7, 4], [5, 5], [6, 5]]) px(x, y, DARK);
+  }));
+
+  // a pinnacle, for the end of every ledge
+  root.setProperty('--g-pinnacle', sprite(9, 26, [
+    { in: box(2.5, 12, 4, 14), c: lightL(STONE, 4.5, 4) },
+    { in: poly([[4.5, 1], [8, 13], [1, 13]]), c: lightL(STONE, 4.5, 7), seam: true },
+  ], (px) => {
+    for (const [x, y] of [[3, 5], [6, 5], [2, 8], [7, 8], [1, 11], [8, 11]]) px(x, y, STONE_L);
+    for (let y = 16; y < 22; y++) px(4, y, DARK);
+    px(4, 0, STONE_L);
+  }));
+
+  // a west tower: two storeys of lancets, a gallery, corner pinnacles, and an openwork spire
+  root.setProperty('--g-spire', sprite(44, 140, [
+    { in: box(5, 90, 34, 50), c: lightL(STONE, 22, 34) },
+    { in: box(3, 87, 38, 4), c: lightL(STONE_L, 22, 38), seam: true },
+    { in: poly([[22, 6], [37, 87], [7, 87]]), c: lightL(STONE, 22, 30), seam: true },
+    { in: poly([[3, 74], [9, 74], [6, 60]]), c: lightL(STONE, 6, 6), seam: true },
+    { in: poly([[35, 74], [41, 74], [38, 60]]), c: lightL(STONE, 38, 6), seam: true },
+    { in: box(3.5, 74, 5, 13), c: lightL(STONE, 6, 5), seam: true },
+    { in: box(35.5, 74, 5, 13), c: lightL(STONE, 38, 5), seam: true },
+  ], (px) => {
+    for (let y = 16; y < 84; y += 6) {
+      const half = ((y - 6) / 81) * 15 - 2.5;
+      for (let x = 22 - Math.floor(half / 4) * 4; x <= 22 + half - 1; x += 4) for (let k = 0; k < 3; k++) px(x, y + k, DARK);
+    }
+    for (let y = 10; y < 86; y += 5) { const half = ((y - 6) / 81) * 15; px(Math.round(22 - half) - 1, y, STONE_L); px(Math.round(22 + half) + 1, y, STONE_L); }
+    for (let y = 0; y < 6; y++) px(22, y, STONE_L);
+    px(21, 2, STONE_L); px(23, 2, STONE_L);
+    for (const x0 of [9, 19, 29]) for (let y = 97; y < 134; y++) for (let x = x0; x < x0 + 6; x++) {
+      const inside = y >= 103 || (Math.hypot(x + 0.5 - x0, y + 0.5 - 103) <= 6 && Math.hypot(x + 0.5 - (x0 + 6), y + 0.5 - 103) <= 6);
+      if (inside) px(x, y, x === x0 + 3 && y > 103 ? STONE_D : DARK);
+    }
+    for (let x = 6; x < 38; x += 3) px(x, 89, DARK);
+  }));
+
+  // the gable between the towers, with a rose window of stained glass
+  const ROSE = ['#c8202f', '#2b44e0', '#c8202f', '#2b44e0', '#c8202f', '#2b44e0', '#c8202f', '#2b44e0'];
+  root.setProperty('--g-gable', sprite(70, 60, [
+    { in: poly([[35, 3], [68, 54], [2, 54]]), c: lightL(STONE, 35, 60) },
+    { in: box(0, 54, 70, 6), c: lightL(STONE_L, 35, 70), seam: true },
+    { in: ell(35, 37, 14.2, 14.2), c: FRAME, seam: true },
+    { in: ell(35, 37, 11.6, 11.6), c: (x, y) => {
+      const r = Math.hypot(x - 35, y - 37);
+      if (r < 3.2) return '#ffcf3f';
+      const k = Math.floor(((Math.atan2(y - 37, x - 35) + Math.PI) / (2 * Math.PI)) * 8) % 8;
+      return r < 7 ? (k % 2 ? '#8e5bd6' : '#ffcf3f') : ROSE[k];
+    }, seam: true },
+  ], (px) => {
+    for (let a = 0; a < 8; a++) { const t = (a / 8) * Math.PI * 2 + Math.PI / 8; for (let r = 3.5; r < 11.5; r += 0.7) px(Math.floor(35 + Math.cos(t) * r), Math.floor(37 + Math.sin(t) * r), LEAD); }
+    for (let t = 0; t < Math.PI * 2; t += 0.12) px(Math.floor(35 + Math.cos(t) * 7.2), Math.floor(37 + Math.sin(t) * 7.2), LEAD);
+    for (let y = 8; y < 54; y += 5) { const half = ((y - 3) / 51) * 33; px(Math.round(35 - half) - 1, y, STONE_L); px(Math.round(35 + half) + 1, y, STONE_L); }
+    for (let y = 0; y < 4; y++) px(35, y, STONE_L);
+    px(34, 1, STONE_L); px(36, 1, STONE_L);
+  }));
+}

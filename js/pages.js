@@ -46,6 +46,7 @@ function roof() {
   const [first, last] = site.name;
   return `
   <header class="roof" id="roof">
+    <div class="crown" aria-hidden="true"><i class="crown__spire"></i><i class="crown__gable"></i><i class="crown__spire is-right"></i></div>
     <div class="sign" ${W} data-build="sign">
       <div class="sign__board">
         <span class="sign__bulbs" aria-hidden="true"></span>

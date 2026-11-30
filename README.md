@@ -8,6 +8,8 @@ Behind the building is a pixel sky that follows the day and night dial: mountain
 
 Every room is furnished for what happens in it, and each hides something to find, as does the roof. There are ten secrets in all, counted on the elevator panel once you find the first.
 
+Halfway up the side of the building a portal opens the first time you scroll past it. Go through and the whole building is pulled in after you: you land in a maze, made new every time, with things I have made wandering the corridors. Find the door and the building comes back out of the portal as a gothic cathedral, twin spires, rose window, stained glass and all; go through again to bring the brick back. The choice is kept in your browser.
+
 | Floor | What is in it |
 | --- | --- |
 | Roof | The sign, a short pitch with contact links, and a water tank with a day and night dial (the rooms follow your local time; drag it to change) |
@@ -59,6 +61,9 @@ js/sprite.js        little Me's pixel maps and the bitmap font
 js/stage.js         the canvas he lives on
 js/sky.js           the sky, the hills, the ground and everything that lives there
 js/interior.js      the rooms' pixel art: walls, floors, furniture, the one frame every box wears, and Boba and Aloe redrawn on the grid
+js/portal.js        the portal in the wall, and pulling the building into it
+js/maze.js          the maze behind the portal
+js/gothic.js        brick or cathedral, kept in the browser
 js/print.js         the pixel build effect, the name sampler
 js/sfx.js           every sound, synthesised
 js/pages.js         page templates

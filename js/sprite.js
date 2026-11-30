@@ -53,6 +53,9 @@ export function wearLook(L) {
 }
 
 let P = {};
+let SRC = {};
+// the colours little Me is wearing right now, by map letter (the maze draws a tiny him with them)
+export const colours = () => SRC;
 function rebuildPalette() {
   const top = looks.tops[outfit.top];
   const shoe = looks.shoes[outfit.shoes];
@@ -70,6 +73,7 @@ function rebuildPalette() {
   if (outfit.top === 'blue') { src.c = defaultLook.hoodie; src.C = defaultLook.hoodieShade; src.L = defaultLook.hoodieLight; src.r = defaultLook.hoodie; }
   if (outfit.shoes === 'cream') { src.o = defaultLook.shoe; src.O = defaultLook.sole; }
   P = {};
+  SRC = src;
   for (const k in src) P[k] = hex(src[k]);
 }
 rebuildPalette();

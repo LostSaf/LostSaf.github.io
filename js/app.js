@@ -6,6 +6,8 @@
 // behind it at the same scroll position.
 
 import { pixelCats } from './interior.js'; // paints the rooms' pixel art tiles before anything renders
+import './gothic.js'; // brick or cathedral, before the building is drawn
+import { mountPortal } from './portal.js';
 import { runIntro } from './intro.js';
 import { homeHTML, projectHTML, cvHTML, panelHTML, bySlug, esc, BOBA, ALOE } from './pages.js';
 import { floors, fashion, site } from './data.js';
@@ -54,6 +56,9 @@ function mountHome(root) {
   // the elevator: the panel shows the floor you are looking at, and the car
   // follows it, unless little Me is out on a floor and has it waiting for him
   offs.push(mountLift(root, setPanel));
+
+  // a portal halfway up the side of the building, and the maze behind it
+  offs.push(mountPortal(root));
 
   // the slab under each floor sticks out past the walls as a ledge
   const tower = root.querySelector('.tower');

@@ -1394,3 +1394,106 @@ body.is-intro .panel { display: none; }
 .gallery { flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 30px 28px; }
 .frame { width: auto; }
 @media (min-width: 861px) { .gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+
+/* ==========================================================================
+   The portal in the side of the building (js/portal.js), the maze behind it
+   (js/maze.js), and the cathedral you can bring back from it (js/gothic.js)
+   ========================================================================== */
+.portal {
+  position: absolute; left: calc(-1 * var(--wallw) - 30px); width: 48px; height: 72px; padding: 0; border: 0; background: none;
+  z-index: 8; cursor: pointer; transform: scale(0); transition: transform .45s steps(5), filter .3s;
+  filter: drop-shadow(0 0 6px rgba(142, 91, 214, .8));
+}
+.portal canvas { display: block; width: 100%; height: 100%; image-rendering: pixelated; }
+.portal.is-open { transform: scale(1); }
+.portal.is-open:hover, .portal.is-open:focus-visible { transform: scale(1.1); filter: drop-shadow(0 0 12px rgba(127, 224, 255, .9)); }
+.portal:focus-visible { outline: 3px solid var(--neon); outline-offset: 4px; }
+.portal.is-hungry { transform: scale(1.25); filter: drop-shadow(0 0 18px rgba(127, 224, 255, 1)); }
+.portal-hold { position: fixed; z-index: 2500; pointer-events: none; }
+.portal-hold .portal { position: static; transition: none; }
+.portal-bit { position: fixed; z-index: 2400; width: 9px; height: 9px; pointer-events: none; box-shadow: 0 0 0 2px #120e1e; }
+.panel { transition: opacity .3s; }
+html.is-portal .panel { opacity: 0; pointer-events: none; }
+@media (max-width: 860px) {
+  .portal { left: calc(-1 * var(--wallw) - 6px); width: 32px; height: 48px; }
+}
+
+/* the maze */
+.maze {
+  position: fixed; inset: 0; z-index: 3000; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; justify-items: center; align-items: center;
+  background: #0e0a1a; color: #f6f1ff; font: 400 20px/1 var(--f-sign); animation: mazein .5s steps(5) both; outline: none; touch-action: none; overscroll-behavior: contain;
+}
+@keyframes mazein { from { opacity: 0; } }
+.maze.is-hit { animation: mazehit .35s steps(3); }
+@keyframes mazehit { 0%, 66% { background: #3a0d1c; } }
+.maze.is-leaving { pointer-events: none; }
+.maze__top { width: min(100%, 1100px); display: flex; align-items: center; gap: 10px 16px; padding: 14px 16px 10px; flex-wrap: wrap; }
+.maze__title { font-size: 34px; color: #ffcf3f; text-shadow: 0 3px 0 #120e1e; letter-spacing: .04em; }
+.maze__hearts { display: flex; gap: 4px; }
+.maze__hearts i { width: 27px; height: 24px; background: no-repeat center / 27px 24px; image-rendering: pixelated; }
+.maze__hearts i.is-gone { opacity: .2; filter: grayscale(1); }
+.maze__msg { flex: 1 1 220px; color: #cfc4e6; font-size: 18px; }
+.maze__quit, .maze__card button, .maze__pad button {
+  font: 400 18px/1 var(--f-sign); color: var(--ink); background: #f8efe6; cursor: pointer; padding: 7px 12px 5px;
+  border: 3px solid transparent; border-image: var(--px-frame-sm) 6 / 6px / 0 stretch; background-clip: padding-box;
+}
+.maze__quit:hover, .maze__card button:hover { background: #fff3b0; }
+.maze__stage { display: grid; place-items: center; min-height: 0; }
+.maze__stage canvas { display: block; image-rendering: pixelated; border: 3px solid transparent; border-image: var(--px-frame) 12 / 12px / 0 stretch; background: #231a38; background-clip: padding-box; }
+.maze__pad { display: grid; grid-template: ". u ." 54px "l . r" 54px ". d ." 54px / 54px 54px 54px; gap: 4px; padding: 8px 0 18px; }
+.maze__pad[hidden] { display: none; }
+.maze__pad button { padding: 0; font-size: 26px; background: #e6e6e6; touch-action: none; }
+.maze__pad button:active { background: #ffcf3f; }
+.maze__pad [data-d="0,-1"] { grid-area: u; }
+.maze__pad [data-d="-1,0"] { grid-area: l; }
+.maze__pad [data-d="1,0"] { grid-area: r; }
+.maze__pad [data-d="0,1"] { grid-area: d; }
+.maze__card {
+  position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); display: grid; gap: 12px; justify-items: center; text-align: center;
+  padding: 22px 26px 20px; background: #24202c; max-width: calc(100% - 32px);
+  border: 3px solid transparent; border-image: var(--px-frame) 12 / 12px / 0 stretch; background-clip: padding-box; filter: drop-shadow(0 6px 0 rgba(0, 0, 0, .5));
+}
+.maze__card[hidden] { display: none; }
+.maze__card b { font-size: 34px; font-weight: 400; color: #ffcf3f; }
+.maze__card span { font-size: 18px; color: #cfc4e6; }
+.maze__card div { display: flex; gap: 10px; }
+@media (prefers-reduced-motion: reduce) { .maze, .maze.is-hit { animation: none; } .portal { transition: none; } }
+
+/* the cathedral: blackened sandstone outside, pale stone and stained glass inside,
+   twin openwork spires and a rose window over the sign, pinnacles on every ledge */
+.crown { display: none; }
+html.is-gothic .crown { display: block; position: relative; height: 420px; margin-bottom: -100px; z-index: 0; pointer-events: none; }
+html.is-gothic .sign { z-index: 1; }
+.crown__spire { position: absolute; bottom: 0; left: -6px; width: 132px; height: 420px; background: var(--g-spire) no-repeat; filter: brightness(calc(1 - var(--night) * .3)); }
+.crown__spire.is-right { left: auto; right: -6px; transform: scaleX(-1); }
+.crown__gable { position: absolute; bottom: 100px; left: 50%; width: 210px; height: 180px; margin-left: -105px; background: var(--g-gable) no-repeat; filter: brightness(calc(1 - var(--night) * .3)); }
+html.is-gothic { --slab: #3a3541; --brick: #4d4855; --brick-2: #39343f; }
+html.is-gothic .tower::before, html.is-gothic .tower::after { background: var(--g-stone) 0 0 / 48px 36px, #4d4855; }
+html.is-gothic .parapet { height: 27px; background: var(--g-rail) 0 0 / 36px 27px, #4d4855; }
+html.is-gothic .ledges i { background: linear-gradient(#655f6e 0 3px, #4d4855 3px 10px, #39343f 10px); }
+html.is-gothic .ledges i::before, html.is-gothic .ledges i::after { content: ""; position: absolute; bottom: calc(100% + 3px); width: 27px; height: 78px; background: var(--g-pinnacle) no-repeat; }
+html.is-gothic .ledges i::before { left: -3px; }
+html.is-gothic .ledges i::after { right: -3px; }
+html.is-gothic .ac { display: none; }
+html.is-gothic [data-floor] { --wall: #d6cfbf; --text: var(--ink); --floorc: #8d8574; --tex-floor: var(--g-floor); --tex-base: var(--g-base); }
+html.is-gothic [data-floor="studio"] { --tex-wall: var(--g-wall-studio); }
+html.is-gothic [data-floor="lab"] { --tex-wall: var(--g-wall-lab); }
+html.is-gothic [data-floor="arcade"] { --tex-wall: var(--g-wall-arcade); --accent: #b3165f; }
+html.is-gothic [data-floor="study"] { --tex-wall: var(--g-wall-study); }
+html.is-gothic [data-floor="gifts"] { --tex-wall: var(--g-wall-gifts); }
+html.is-gothic [data-floor="atelier"] { --tex-wall: var(--g-wall-atelier); --accent: #8a2238; }
+html.is-gothic [data-floor="workshop"] { --tex-wall: var(--g-wall-workshop); --accent: #b24a0a; }
+html.is-gothic [data-floor="mailroom"] { --tex-wall: var(--g-wall-mailroom); --accent: #1f4f8a; }
+@media (max-width: 860px) {
+  html.is-gothic .crown { height: 280px; margin-bottom: -66px; }
+  .crown__spire { width: 88px; height: 280px; background-size: 88px 280px; image-rendering: pixelated; }
+  .crown__gable { bottom: 66px; width: 140px; height: 120px; margin-left: -70px; background-size: 140px 120px; image-rendering: pixelated; }
+}
+/* in the cathedral, labels that sit straight on the stone get a plate so they stay readable */
+html.is-gothic :is(.fitting > b, .stand > b, .shelf > b, .board h3) {
+  justify-self: start; width: auto; padding: 5px 9px 3px; background: #24202c; color: #f8efe6;
+  border: 3px solid transparent; border-image: var(--px-frame-sm) 6 / 6px / 0 stretch; background-clip: padding-box;
+}
+/* project pages in the cathedral: plain stone behind the writing, the glass stays on the floors */
+html.is-gothic :is(.phero, .pnext, .ptop)[data-floor] { background-image: var(--g-ashlar); }
+html.is-gothic .board h3 { display: inline-block; color: #f8efe6; }
