@@ -1497,3 +1497,14 @@ html.is-gothic :is(.fitting > b, .stand > b, .shelf > b, .board h3) {
 /* project pages in the cathedral: plain stone behind the writing, the glass stays on the floors */
 html.is-gothic :is(.phero, .pnext, .ptop)[data-floor] { background-image: var(--g-ashlar); }
 html.is-gothic .board h3 { display: inline-block; color: #f8efe6; }
+
+/* each floor of the cathedral is its own interior (js/interior.js, paintNaves): a band along the
+   ceiling, the wall, and a band along the floor */
+html.is-gothic .floor[data-floor] {
+  background-image: var(--gt, none), var(--gb, none), var(--gf, var(--tex-wall));
+  background-repeat: repeat-x, repeat-x, repeat;
+  background-position: 0 0, 0 calc(100% - var(--ground)), 0 0;
+}
+html.is-gothic .floor[data-floor="studio"] { --gt: var(--gt-studio); --gf: var(--gf-studio); --gb: var(--gb-studio); --tex-floor: var(--gg-studio); --wall: #1e2f7a; --text: #f8efe6; --accent: #ffcf3f; }
+html.is-gothic .floor[data-floor="arcade"] { --gt: var(--gt-arcade); --gf: var(--gf-arcade); --gb: var(--gb-arcade); --wall: #c9a874; }
+html.is-gothic .floor[data-floor="gifts"] { --gt: var(--gt-gifts); --gf: var(--gf-gifts); --gb: var(--gb-gifts); --tex-floor: var(--gg-gifts); }

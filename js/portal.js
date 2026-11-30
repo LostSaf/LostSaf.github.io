@@ -1,11 +1,13 @@
 // A portal in the side of the building, halfway up. It opens the first time you scroll past
 // it. Click it and the whole building is pulled in, little Me with it, and you land in the
-// maze (js/maze.js). Get out and everything comes back out of the portal in the other style:
-// brick becomes a gothic cathedral, and the cathedral goes back to brick. Give up and it all
-// comes back as it was.
+// maze (js/maze.js). When you come back the building is gone: little Me climbs out of the
+// portal and paints it back in with the big gun, then fills each room again as you reach it.
+// Get out of the maze and it comes back in the other style (brick becomes a gothic cathedral,
+// the cathedral goes back to brick); give up and it comes back as it was.
 
 import { sfx } from './sfx.js';
-import { me, say } from './stage.js';
+import { me, say, show, hop, interrupt, loadGun, muzzle, blast, holster, reduced } from './stage.js';
+import { carAnchor, watchFloors, stopWatching, buildAll } from './director.js';
 import { playMaze } from './maze.js';
 import { style, setStyle } from './gothic.js';
 
@@ -99,7 +101,6 @@ export function mountPortal(root) {
     const pr = page.getBoundingClientRect();
     page.style.transformOrigin = `${cx - pr.left}px ${cy - pr.top}px`;
     document.documentElement.classList.add('is-portal');
-    const wasVisible = me.visible;
     if (me.visible) say('whoa!', 0.8);
     setTimeout(() => { me.visible = false; }, reduce ? 0 : 380);
     debris(cx, cy);
@@ -116,31 +117,57 @@ export function mountPortal(root) {
     const won = result === 'win';
     if (won) setStyle(style === 'gothic' ? 'brick' : 'gothic');
 
-    // back in the wall, the page back to its size (still hidden behind the maze), and the
-    // view kept on the portal, since the cathedral's roof is taller than the brick one
-    tower.appendChild(el);
-    hold.remove();
+    // the building comes back empty: the tower and every room in it wait to be painted in
+    // again. The page is put back to its size behind the maze, and the view kept on the spot
+    // where the portal was, since the cathedral's roof is taller than the brick one.
+    interrupt();
+    stopWatching();
+    const view = document.getElementById('view');
+    const spotTop = parseFloat(el.style.top) + 36;
+    tower.dataset.s = 'wait';
+    tower.querySelectorAll('[data-s]').forEach((n) => { n.dataset.s = 'wait'; });
+    suck.cancel();
+    page.style.transformOrigin = '';
+    scrollBy(0, tower.getBoundingClientRect().top + spotTop - cy);
+    hold.getAnimations().forEach((a) => a.cancel());
     el.classList.remove('is-hungry');
     hungry = 0;
     label();
-    place();
-    suck.cancel();
-    const nr = el.getBoundingClientRect();
-    scrollBy(0, nr.top + nr.height / 2 - cy);
-    const pr2 = page.getBoundingClientRect(), nr2 = el.getBoundingClientRect();
-    page.style.transformOrigin = `${nr2.left + nr2.width / 2 - pr2.left}px ${nr2.top + nr2.height / 2 - pr2.top}px`;
-    const back = page.animate([
-      { transform: 'rotate(220deg) scale(0)' },
-      { transform: 'rotate(-5deg) scale(1.03)', offset: 0.78 },
-      { transform: 'none' },
-    ], { duration: reduce ? 200 : 1200, easing: 'cubic-bezier(.2, .7, .3, 1)' });
     document.documentElement.classList.remove('is-portal');
     overlay.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 350, fill: 'forwards' }).finished.then(() => overlay.remove());
-    sfx.boom();
-    await back.finished;
-    page.style.transformOrigin = '';
-    me.visible = wasVisible;
-    if (won && me.visible) say(style === 'gothic' ? 'is this a cathedral?' : 'back to brick', 2);
+
+    if (reduce || reduced) {
+      tower.dataset.s = 'done';
+      buildAll(view);
+    } else {
+      // out of the portal he comes, the big gun loaded, and the building goes back up in one shot
+      await new Promise((r) => setTimeout(r, 380));
+      show({ x: cx, y: cy + 20 });
+      await hop({ x: Math.min(innerWidth - 60, cx + 90), y: Math.min(innerHeight - 40, cy + 110) }, { dur: 0.5, height: 70 });
+      say(won ? 'new plan' : 'let me fix that', 1.1);
+      me.aimTarget = () => ({ x: innerWidth * 0.55, y: innerHeight * 0.45 });
+      await loadGun(0.7);
+      const m = muzzle(), tr = tower.getBoundingClientRect();
+      const ox = m.x - tr.left, oy = m.y - tr.top;
+      const reach = Math.hypot(Math.max(ox, tr.width - ox), Math.max(innerHeight, tr.height)) + 40;
+      tower.dataset.s = 'done';
+      const ink = style === 'gothic' ? ['#4d4855', '#d6cfbf', '#c8202f', '#2b44e0', '#ffcf3f'] : ['#b8462f', '#f3d991', '#2b44e0', '#ff4fa3'];
+      sfx.boom();
+      await Promise.all([
+        blast(() => ({ left: 0, top: 0, width: innerWidth, height: innerHeight }), 0.6, ink),
+        tower.animate([{ clipPath: `circle(0px at ${ox}px ${oy}px)` }, { clipPath: `circle(${reach}px at ${ox}px ${oy}px)` }], { duration: 1300, easing: 'steps(14, end)' }).finished.catch(() => {}),
+      ]);
+      holster();
+      me.aimTarget = null;
+    }
+    // back in the wall, and he goes back to his lift to fill the rooms in as you reach them
+    tower.appendChild(el);
+    hold.remove();
+    place();
+    if (!(reduce || reduced)) await hop(carAnchor(), { height: 90 });
+    else show(carAnchor());
+    if (won) say(style === 'gothic' ? 'is this a cathedral?' : 'back to brick', 2);
+    watchFloors(view);
     el.focus({ preventScroll: true });
     busy = false;
   }

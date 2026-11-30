@@ -241,7 +241,7 @@ export async function landingShow(intro) {
 
 function raiseTower() {
   const tower = $('.tower');
-  const rest = [$('.street'), $('.cornerstone'), $('.parapet'), $('.roof__posts'), $('.ac')].filter(Boolean);
+  const rest = [$('.street'), $('.cornerstone'), $('.parapet'), $('.roof__posts'), $('.ac'), $('.crown')].filter(Boolean);
   tower.dataset.s = 'done';
   rest.forEach((el) => { el.dataset.s = 'done'; });
   if (reduced) return Promise.resolve();

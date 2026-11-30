@@ -476,6 +476,7 @@ let gothicPainted = false;
 export function paintGothic() {
   if (gothicPainted) return;
   gothicPainted = true;
+  paintNaves();
   const STONE = '#4d4855', STONE_L = '#655f6e', STONE_D = '#39343f', MORTAR = '#2b2731', DARK = '#1c1824';
   const PALE = '#d6cfbf', PALE_L = '#e6e0d2', PALE_M = '#bcb3a1', FRAME = '#9a917e', LEAD = '#2a2433';
   const hash = (a, b) => (((a * 73856093) ^ (b * 19349663)) >>> 0);
@@ -583,4 +584,172 @@ export function paintGothic() {
     for (let y = 0; y < 4; y++) px(35, y, STONE_L);
     px(34, 1, STONE_L); px(36, 1, STONE_L);
   }));
+}
+
+// ------------------------------------------------------------------ the cathedral, inside
+// Every floor is a different part of a cathedral. Each gets three layers, all repeating across:
+// a band along the ceiling (--gt-*), the wall itself (--gf-*), and a band along the floor (--gb-*).
+// A floor without them keeps the stained glass wall above.
+const inArch = (x, y, l, r, t, R = r - l) => (y >= t ? x >= l && x <= r : Math.hypot(x - (l + R), y - t) <= R && Math.hypot(x - (r - R), y - t) <= R);
+const H2 = (a, b) => (((a * 73856093) ^ (b * 19349663)) >>> 0);
+const LEADC = '#2a2433';
+const setTile = (name, w, h, paint) => root.setProperty(name, tile(w, h, paint));
+const bez = (x0, y0, cx, cy, x1, y1, t) => { const u = 1 - t; return [u * u * x0 + 2 * u * t * cx + t * t * x1, u * u * y0 + 2 * u * t * cy + t * t * y1]; };
+
+// a ribbed vault, seen from the side: ribs spring from a shaft at each edge of the tile and meet
+// along the ridge, with a gilded boss wherever they land
+const ribVault = (w, h, P) => tile(w, h, (px) => {
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px(x, y, H2(x, y) % 19 === 0 ? P.web2 : y > h - 22 && (x < 16 || x > w - 16) && (x + y) % 2 ? P.web2 : P.web);
+  const sw = P.shaft.length, sx = sw / 2, sy = h - 12;
+  const rib = (x0, x1, y1) => { for (let i = 0; i <= 80; i++) { const [x, y] = bez(x0, sy, x0, 10, x1, y1, i / 80); const X = ((Math.round(x) % w) + w) % w, Y = Math.round(y); px(X, Y, P.rib); px(X, Y - 1, P.ribL); } };
+  for (const tx of P.ridge) { rib(sx, tx, 2); rib(w + sx, 2 * sx + w - tx, 2); }
+  for (let x = 0; x < w; x++) { px(x, 1, P.ribL); px(x, 2, P.rib); px(x, 3, P.rib); }
+  for (const tx of [...P.ridge, ...P.ridge.map((t) => 2 * sx + w - t)]) { const X = ((Math.round(tx) % w) + w) % w; for (let j = -1; j <= 1; j++) for (let i = -1; i <= 1; i++) px((X + i + w) % w, 2 + j, j === 0 && i === 0 ? '#fff6c9' : '#d9a93a'); }
+  for (let y = sy; y < h; y++) for (let x = 0; x < sw; x++) px(x, y, y < sy + 4 ? (y === sy ? INK : P.capital) : P.shaft[x]);
+});
+
+// a blind arcade along the bottom of a wall: small pointed niches with trefoil heads
+const blindArcade = (w, h, P) => tile(w, h, (px) => {
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+    const X = x + 0.5, Y = y + 0.5, k = Math.floor(x / 16), l = k * 16 + 3, r = l + 11;
+    let c = P.wall;
+    if (y < 3) c = y === 0 ? INK : y === 1 ? P.light : P.mold;
+    else if (y >= h - 3) c = y === h - 1 ? INK : P.mold;
+    else if (inArch(X, Y, l, r, 12, 11) && Math.hypot(X - (l + 5.5), Y - 9) > 2.2) c = P.niche;
+    else if (inArch(X, Y, l - 1, r + 1, 12, 13)) c = P.mold;
+    else if (x % 16 === 0 || x % 16 === 15) c = x % 16 === 0 ? P.light : P.mold;
+    px(x, y, c);
+  }
+});
+
+function paintNaves() {
+  const PALE = '#d6cfbf', PALE_L = '#e6e0d2', PALE_M = '#bcb3a1', FRAME = '#9a917e';
+
+  // ---- studio: a chapel of glass. Tall lights of medallion glass between gilded colonnettes,
+  // a blue vault of gold stars overhead, a painted blind arcade below
+  const colonnette = (x, y) => (x === 0 || x === 5 ? '#14123a' : x === 1 ? '#f0cc6c' : x === 4 ? '#8a6a2a' : (y + x * 2) % 6 < 2 ? '#d9a93a' : '#2b3f9e');
+  const MED = ['#c8202f', '#2f8f4e', '#ffcf3f', '#8e5bd6', '#c8202f', '#f2a3bf'];
+  const FIELD = ['#1b2a8a', '#1b2a8a', '#2b44e0', '#c8202f', '#1b2a8a'];
+  const light = (x, y, cx, off) => {
+    const my = Math.floor((y + off) / 20) * 20 + 10 - off, d = Math.hypot(x + 0.5 - cx, y + 0.5 - my);
+    if (d > 5.6 && d < 6.7) return '#ffcf3f';
+    if (d <= 5.6) return x % 3 === 0 || y % 3 === 0 ? LEADC : MED[H2(x, y + off) % MED.length];
+    return x % 4 === 0 || y % 4 === 0 ? LEADC : FIELD[H2(x >> 2, (y + off) >> 2) % FIELD.length];
+  };
+  const studioWall = (x, y) => {
+    if (x < 6) return colonnette(x, y);
+    if (x === 6 || x === 39) return INK;
+    if (x === 7 || x === 38) return '#5d5864';
+    if (x === 22) return '#6e6878';
+    if (x === 23) return '#4d4855';
+    return light(x, y, x < 22 ? 14.5 : 30.5, x < 22 ? 0 : 10);
+  };
+  setTile('--gf-studio', 40, 80, (px) => { for (let y = 0; y < 80; y++) for (let x = 0; x < 40; x++) px(x, y, studioWall(x, y)); });
+  setTile('--gt-studio', 40, 64, (px) => {
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 40; x++) {
+      const X = x + 0.5, Y = y + 0.5;
+      let c = '#1e2f7a';
+      if (x < 6 && y >= 28) c = colonnette(x, y);
+      else if (x < 6 && y >= 25) c = y === 25 ? INK : '#d9a93a';
+      else if (inArch(X, Y, 6.5, 38.5, 64)) {
+        const a = inArch(X, Y, 8, 21.5, 64, 16.5), b = inArch(X, Y, 24, 37.5, 64, 16.5), o = Math.hypot(X - 22.75, Y - 46.5);
+        if (a) c = light(x, y, 14.5, 0);
+        else if (b) c = light(x, y, 30.5, 10);
+        else if (o < 4.6) c = o < 1.5 ? '#ffcf3f' : (Math.floor((Math.atan2(Y - 46.5, X - 22.75) + Math.PI) / (Math.PI / 3)) % 2 ? '#c8202f' : '#2b44e0');
+        else c = Math.abs(o - 5.1) < 0.55 ? INK : '#5d5864';
+      } else if (inArch(X + 1, Y, 6.5, 38.5, 64) || inArch(X - 1, Y, 6.5, 38.5, 64) || inArch(X, Y + 1, 6.5, 38.5, 64)) c = INK;
+      px(x, y, c);
+    }
+    for (let i = 0; i <= 60; i++) {
+      const [bx, by] = bez(3, 26, 3, 4, 23, 1, i / 60);
+      for (const xx of [bx, 46 - bx]) {
+        const X = ((Math.round(xx) % 40) + 40) % 40, Y = Math.round(by);
+        if (!inArch(X + 0.5, Y + 0.5, 5.5, 39.5, 64)) { px(X, Y, '#d9a93a'); px(X, Y + 1, '#8a6a2a'); }
+      }
+    }
+    for (const [x, y] of [[12, 7], [31, 9], [9, 17], [35, 19], [19, 13], [27, 3], [15, 24], [29, 26]]) { px(x, y, '#ffe27a'); px(x - 1, y, '#b8932f'); px(x + 1, y, '#b8932f'); px(x, y - 1, '#b8932f'); px(x, y + 1, '#b8932f'); }
+  });
+  setTile('--gb-studio', 40, 30, (px) => {
+    for (let y = 0; y < 30; y++) for (let x = 0; x < 40; x++) {
+      const X = x + 0.5, Y = y + 0.5, k = x < 23 ? 0 : 1, l = 7.5 + k * 16, r = l + 14;
+      let c = '#7a1a24';
+      if (x < 6) c = colonnette(x, y);
+      else if (y < 3) c = y === 0 ? INK : y === 1 ? '#f0cc6c' : '#8a6a2a';
+      else if (y >= 27) c = y === 29 ? INK : '#8a6a2a';
+      else if (inArch(X, Y, l, r, 13)) {
+        const d = Math.hypot(X - (l + 7), Y - 18);
+        c = d < 1.3 ? '#ffcf3f' : d < 3.6 ? '#c8202f' : d < 4.6 ? '#ffcf3f' : '#1e2f7a';
+      } else if (inArch(X, Y, l - 1, r + 1, 13)) c = '#d9a93a';
+      px(x, y, c);
+    }
+  });
+  root.setProperty('--gg-studio', tile(16, 10, (px) => { for (let y = 0; y < 10; y++) for (let x = 0; x < 16; x++) px(x, y, y === 0 ? '#4a4a62' : (x === 7 || y === 5) ? '#b8932f' : (x + y) % 7 ? '#2a2a3a' : '#33334a'); }));
+
+  // ---- arcade: the nave. Honey stone, clustered shafts, a ribbed vault overhead, and along the
+  // floor the great arcade itself: pointed arches on clustered piers, the dark aisle behind
+  const HONEY = '#c9a874', HONEY_L = '#dcc08e', HONEY_D = '#9c7d4f';
+  const SHAFT = ['#e3cf9f', '#c9a874', '#8a6c42', '#f0dcae', '#d6b984', '#9c7d4f', '#e3cf9f', '#c9a874', '#8a6c42'];
+  const ashlar = (x, y, base, light, joint, bw = 18) => { const yy = y % 8, xx = (x + (Math.floor(y / 8) % 2) * (bw / 2)) % bw; return yy === 7 || xx === bw - 1 ? joint : yy === 0 ? light : H2(Math.floor((x + (Math.floor(y / 8) % 2) * (bw / 2)) / bw), Math.floor(y / 8)) % 5 === 0 ? lit(base, -0.06) : base; };
+  setTile('--gf-arcade', 72, 40, (px) => {
+    for (let y = 0; y < 40; y++) for (let x = 0; x < 72; x++) px(x, y, x < 9 ? SHAFT[x] : x === 9 || x === 71 ? INK : ashlar(x, y, HONEY, HONEY_L, HONEY_D));
+  });
+  root.setProperty('--gt-arcade', ribVault(72, 64, { web: '#e6d3a6', web2: '#d9c38f', rib: '#9c7d4f', ribL: '#f0dcae', capital: '#b8945e', shaft: SHAFT, ridge: [16, 28, 40.5] }));
+  const PIER = ['#8a6c42', '#e3cf9f', '#c9a874', '#9c7d4f', '#f0dcae', '#d6b984', '#d6b984', '#9c7d4f', '#e3cf9f', '#c9a874', '#8a6c42', INK];
+  setTile('--gb-arcade', 72, 120, (px) => {
+    for (let y = 0; y < 120; y++) for (let x = 0; x < 72; x++) {
+      const X = x + 0.5, Y = y + 0.5, p = (x + 6) % 72;
+      let c;
+      if (p < 12) {
+        c = PIER[p];
+        if (y >= 43 && y < 51) c = y === 43 ? INK : y === 44 ? HONEY_L : (x + y) % 3 ? '#b8945e' : '#8a6c42';
+        if (y >= 112) c = y === 112 ? INK : y < 116 ? HONEY_L : HONEY_D;
+      } else if (inArch(X, Y, 12, 60, 50)) {
+        if (inArch(X, Y, 31, 41, 46, 12) && Y < 84) c = (x % 3 === 0 || y % 3 === 0) ? '#1d1622' : ['#3a4a9a', '#7a2a3a', '#8a7a3a', '#3a4a9a'][H2(x, y) % 4];
+        else if (inArch(X, Y, 30, 42, 46, 13) && Y < 85) c = '#4a3a2a';
+        else if (y > 100) c = (y - 100) % 5 === 0 ? '#2e2634' : '#3a3040';
+        else if ((x === 19 || x === 20 || x === 52 || x === 53) && y > 52) c = '#352c3c';
+        else c = Math.hypot(X - 36, Y - 66) < 16 && (x + y) % 2 ? '#352b3c' : '#2a2230';
+      } else if (inArch(X, Y, 9, 63, 50)) c = inArch(X, Y, 10.5, 61.5, 50) ? HONEY_D : HONEY_L;
+      else if (inArch(X, Y, 6, 66, 50)) c = inArch(X, Y, 7.5, 64.5, 50) ? '#e3cf9f' : INK;
+      else c = ashlar(x, y, HONEY, HONEY_L, HONEY_D);
+      px(x, y, c);
+    }
+  });
+
+  // ---- gifts: rose windows, one in every bay, in pinks and violets, over a little gallery of lancets
+  const ROSEG = ['#e2577f', '#c8202f', '#8e5bd6', '#f2a3bf', '#2b44e0', '#ffcf3f', '#e2577f', '#b03a8a'];
+  // a rose window of radius R centred in a w by h bay of pale stone
+  const rose = (px, w, h, cx, cy, R) => {
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {
+      const X = x + 0.5, Y = y + 0.5, d = Math.hypot(X - cx, Y - cy), k1 = R * 0.4, k2 = R * 0.67;
+      let c = ashlar(x, y, PALE, PALE_L, PALE_M, 16);
+      if (d <= R + 1.2 && d > R) c = INK;
+      else if (d <= R && d > R - 2.6) c = X < cx ? lit(FRAME, 0.18) : FRAME;
+      else if (d <= R - 2.6) {
+        const ang = Math.atan2(Y - cy, X - cx) + Math.PI, k = Math.floor((ang / (2 * Math.PI)) * 16);
+        const spoke = Math.abs(((ang + Math.PI / 16) % (Math.PI / 8)) - Math.PI / 16) * d < 0.55;
+        if (d < R * 0.15) c = '#ffcf3f';
+        else if (d < R * 0.15 + 0.8 || Math.abs(d - k1) < 0.55 || Math.abs(d - k2) < 0.55) c = LEADC;
+        else if (d < k1) c = spoke ? LEADC : ROSEG[k % ROSEG.length];
+        else if (d < k2) {
+          const j = Math.round((ang / (2 * Math.PI)) * 12) % 12, a = (j / 12) * 2 * Math.PI - Math.PI, ccx = cx + Math.cos(a) * (k1 + k2) / 2, ccy = cy + Math.sin(a) * (k1 + k2) / 2, e = Math.hypot(X - ccx, Y - ccy), rr = (k2 - k1) / 2 - 0.4;
+          c = e < rr - 0.6 ? ROSEG[(j + 3) % ROSEG.length] : e < rr ? LEADC : '#1b2a8a';
+        } else c = spoke ? LEADC : k % 2 ? '#e2577f' : '#8e5bd6';
+      }
+      px(x, y, c);
+    }
+  };
+  // along the top, a rose window in every bay; below, pale stone with a quatrefoil diaper
+  setTile('--gt-gifts', 64, 54, (px) => {
+    rose(px, 64, 54, 32, 27, 22);
+    for (let x = 0; x < 64; x++) { px(x, 51, PALE_L); px(x, 52, FRAME); px(x, 53, INK); }
+  });
+  setTile('--gf-gifts', 32, 32, (px) => {
+    for (let y = 0; y < 32; y++) for (let x = 0; x < 32; x++) {
+      const dx = Math.abs((x % 16) - 7.5), dy = Math.abs((y % 16) - 7.5), q = Math.min(Math.hypot(dx - 2.2, dy), Math.hypot(dx, dy - 2.2));
+      px(x, y, Math.abs(q - 2.4) < 0.5 && dx < 5 && dy < 5 ? '#c4b6a6' : ashlar(x, y, PALE, PALE_L, PALE_M, 16));
+    }
+  });
+  root.setProperty('--gb-gifts', blindArcade(64, 30, { wall: PALE, light: PALE_L, mold: FRAME, niche: '#b9a6b0' }));
+  root.setProperty('--gg-gifts', tile(16, 10, (px) => { for (let y = 0; y < 10; y++) for (let x = 0; x < 16; x++) { const dx = Math.abs((x % 8) - 3.5), dy = Math.abs((y % 10) - 4.5); px(x, y, y === 0 ? '#f3eee2' : dx + dy < 3 ? '#c8506e' : dx + dy < 4 ? '#8a2a44' : '#ece4d4'); } }));
 }
