@@ -891,4 +891,88 @@ function paintNaves() {
     for (let y = 0; y < 30; y++) for (let x = 0; x < 48; x++) px(x, y, y < 3 ? (y === 0 ? INK : y === 1 ? '#f0cc6c' : '#8a6a2a') : y === 29 ? INK : (x + y) % 8 === 0 || (x - y + 64) % 8 === 0 ? '#b8862e' : '#4a1220');
   });
   root.setProperty('--gg-atelier', tile(16, 10, (px) => { for (let y = 0; y < 10; y++) for (let x = 0; x < 16; x++) { const d = Math.abs((x % 8) - 3.5) + Math.abs(y - 4.5); px(x, y, y === 0 ? '#f0cc6c' : d < 3 ? '#8a2238' : d < 3.8 ? '#d9a93a' : '#f1e7d6'); } }));
+  // ---- workshop: the crypt. Rough dark stone, a heavy vault on squat columns, and between the
+  // columns a torch in an iron bracket
+  const CRYPT = '#4a4652', CRYPT_L = '#5c5764', CRYPT_D = '#36323d', CRYPT_M = '#26222c';
+  const COL = [INK, '#3a3641', '#5c5764', '#6a6572', '#6a6572', '#5c5764', '#4a4652', '#4a4652', '#433f4a', '#3a3641', '#36323d', '#2e2a35', '#26222c', INK];
+  setTile('--gf-workshop', 64, 48, (px) => {
+    for (let y = 0; y < 48; y++) for (let x = 0; x < 64; x++) {
+      const row = Math.floor(y / 12), yy = y % 12, w = [16, 16, 32, 16][row], off = [0, 8, 4, 12][row];
+      const bx = Math.floor((x + off) / w), xx = (x + off) % w;
+      let c = yy === 11 || xx === w - 1 ? CRYPT_M : yy === 0 ? CRYPT_L : H2(bx, row) % 4 === 0 ? '#433f4a' : CRYPT;
+      if (c !== CRYPT_M && H2(x, y) % 23 === 0) c = CRYPT_D;
+      px(x, y, c);
+    }
+  });
+  setTile('--gt-workshop', 64, 72, (px) => {
+    for (let y = 0; y < 72; y++) for (let x = 0; x < 64; x++) {
+      const X = x + 0.5, Y = y + 0.5, d = Math.hypot(X - 32, Y - 70), p = (x + 7) % 64;
+      let c = H2(x, y) % 7 === 0 ? '#2a2630' : '#322e38';
+      if (d > 30 && d < 37) c = d < 31.3 ? INK : d < 32.4 ? CRYPT_L : d > 35.8 ? INK : d > 34.6 ? CRYPT_D : CRYPT;
+      if (p < 14 && y > 56) c = y === 57 ? INK : y < 62 ? (p === 0 || p === 13 ? INK : CRYPT_L) : COL[p];
+      px(x, y, c);
+    }
+    for (let i = 0; i <= 70; i++) {
+      const [bx, by] = bez(2, 56, 6, 12, 32, 2, i / 70);
+      for (const xx of [bx, 64 - bx]) for (let k = 0; k < 3; k++) { const X = ((Math.round(xx) + k - 1) % 64 + 64) % 64, Y = Math.round(by); if (Math.hypot(X + 0.5 - 32, Y + 0.5 - 70) > 37 || Y < 33) px(X, Y, k === 0 ? CRYPT_L : k === 1 ? CRYPT : CRYPT_D); }
+    }
+    for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (Math.abs(i) + Math.abs(j) < 4) px(32 + i, 2 + j, Math.abs(i) + Math.abs(j) === 3 ? INK : '#8a6a2a');
+  });
+  setTile('--gb-workshop', 64, 64, (px) => {
+    for (let y = 0; y < 64; y++) for (let x = 0; x < 64; x++) {
+      const p = (x + 7) % 64, d = Math.hypot(x + 0.5 - 32, y + 0.5 - 14);
+      let c = null;
+      if (p < 14) c = y >= 57 ? (y === 57 || y === 63 || p === 0 || p === 13 ? INK : CRYPT_L) : COL[p];
+      else if (d < 15 && (x + y) % 2 === 0) c = d < 8 ? 'rgba(255, 170, 70, .34)' : 'rgba(255, 150, 50, .18)';
+      if (c) px(x, y, c);
+    }
+    const flame = [[10, 32, 32, '#fff6c9'], [11, 31, 33, '#ffcf3f'], [12, 31, 33, '#ffcf3f'], [13, 30, 34, '#ff9a2e'], [14, 30, 34, '#ff9a2e'], [15, 31, 33, '#ff9a2e'], [16, 31, 33, '#c8502a']];
+    for (const [y, a, b, c] of flame) for (let x = a; x <= b; x++) px(x, y, c);
+    px(32, 12, '#fff6c9'); px(32, 13, '#ffcf3f');
+    for (let x = 30; x <= 34; x++) { px(x, 17, '#2a2630'); px(x, 18, '#1b1a22'); }
+    for (let y = 19; y < 31; y++) { px(31, y, '#8a5e36'); px(32, y, '#6e4a2c'); px(33, y, '#4a301a'); }
+    for (let x = 29; x <= 35; x++) px(x, 31, '#1b1a22');
+    for (let y = 31; y < 36; y++) px(35, y, '#1b1a22');
+  });
+  root.setProperty('--gg-workshop', tile(16, 10, (px) => { for (let y = 0; y < 10; y++) for (let x = 0; x < 16; x++) px(x, y, y === 0 ? '#6a6572' : x === (y < 5 ? 9 : 2) || y === 5 ? '#26222c' : (x * 3 + y) % 7 ? '#4a4652' : '#3e3a46'); }));
+
+  // ---- mailroom: a painted lower chapel. Deep blue walls sown with gold fleurs-de-lis, red and
+  // gold columns, a starry vault, and a red dado of gilded quatrefoils
+  const FLEUR = ['..g..', '.ggg.', 'g.g.g', 'ggggg', '..g..', '.g.g.'];
+  const mcol = (x, y) => (x === 0 || x === 5 ? INK : x === 1 ? '#c8404a' : x === 4 ? '#6a141c' : (y + x) % 6 < 2 ? '#d9a93a' : '#9a1f2a');
+  setTile('--gf-mailroom', 64, 32, (px) => {
+    for (let y = 0; y < 32; y++) for (let x = 0; x < 64; x++) {
+      let c = '#1e2f7a';
+      if (x < 6) c = mcol(x, y);
+      else {
+        const fx = (x - 6 + (Math.floor(y / 16) % 2) * 8) % 16, fy = y % 16;
+        if (fx >= 5 && fx < 10 && fy >= 5 && fy < 11 && FLEUR[fy - 5][fx - 5] === 'g') c = '#e8c047';
+        else if (fx === 13 && fy === 13) c = '#b8932f';
+      }
+      px(x, y, c);
+    }
+  });
+  setTile('--gt-mailroom', 64, 48, (px) => {
+    for (let y = 0; y < 48; y++) for (let x = 0; x < 64; x++) px(x, y, x < 6 && y >= 40 ? mcol(x, y) : x < 6 && y >= 37 ? (y === 37 ? INK : '#d9a93a') : y < 20 ? '#16235c' : '#1e2f7a');
+    for (let i = 0; i <= 70; i++) {
+      const [bx, by] = bez(3, 37, 3, 6, 35, 1, i / 70);
+      for (const xx of [bx, 70 - bx]) { const X = ((Math.round(xx) % 64) + 64) % 64, Y = Math.round(by); px(X, Y, '#9a1f2a'); px(X, Y + 1, '#d9a93a'); }
+    }
+    for (const [x, y] of [[14, 8], [26, 16], [44, 6], [52, 20], [20, 28], [36, 26], [10, 18], [58, 10]]) { px(x, y, '#ffe27a'); px(x - 1, y, '#b8932f'); px(x + 1, y, '#b8932f'); px(x, y - 1, '#b8932f'); px(x, y + 1, '#b8932f'); }
+  });
+  setTile('--gb-mailroom', 64, 40, (px) => {
+    for (let y = 0; y < 40; y++) for (let x = 0; x < 64; x++) {
+      const X = x + 0.5, Y = y + 0.5, cx = x < 35 ? 20.5 : 49.5, d = Math.hypot(X - cx, Y - 20);
+      let c = '#7a1a24';
+      if (x < 6) c = mcol(x, y);
+      else if (y < 3) c = y === 0 ? INK : y === 1 ? '#f0cc6c' : '#8a6a2a';
+      else if (y >= 37) c = y === 39 ? INK : '#8a6a2a';
+      else if (d < 10.2) {
+        const lobe = QUAT.some(([a, b]) => Math.hypot(X - cx - a * 1.2, Y - 20 - b * 1.2) < 4.3), edge = QUAT.some(([a, b]) => Math.abs(Math.hypot(X - cx - a * 1.2, Y - 20 - b * 1.2) - 4.3) < 0.6);
+        c = d >= 9 ? '#d9a93a' : d < 1.3 ? '#ffcf3f' : edge ? '#f0cc6c' : lobe ? '#1e2f7a' : '#5a1018';
+      }
+      px(x, y, c);
+    }
+  });
+  root.setProperty('--gg-mailroom', tile(16, 10, (px) => { for (let y = 0; y < 10; y++) for (let x = 0; x < 16; x++) { const d = Math.abs((x % 8) - 3.5) + Math.abs(y - 4.5); px(x, y, y === 0 ? '#3a4a9a' : d < 2 ? '#e8c047' : d < 3 ? '#1e2f7a' : (x + y) % 2 ? '#16235c' : '#1b2a6e'); } }));
 }
