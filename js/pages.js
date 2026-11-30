@@ -10,8 +10,8 @@ const W = 'data-s="wait"';
 
 // The two cats, drawn exactly as the Boba & Aloe add-on draws them.
 const EYES = '<g class="eyes-closed"><path d="M85 53 Q91 58 97 53"/><path d="M103 53 Q109 58 115 53"/></g><g class="eyes-open"><ellipse class="iris" cx="91" cy="52" rx="5.6" ry="6.2"/><ellipse class="pupil" cx="91" cy="52" rx="1.6" ry="5"/><circle class="shine" cx="92.8" cy="49.5" r="1.1"/><ellipse class="iris" cx="109" cy="52" rx="5.6" ry="6.2"/><ellipse class="pupil" cx="109" cy="52" rx="1.6" ry="5"/><circle class="shine" cx="110.8" cy="49.5" r="1.1"/></g>';
-const BOBA = '<g class="cat cat-boba"><path class="tail" d="M26 76 C 4 78, 2 52, 23 57"/><g class="body"><ellipse class="fur" cx="68" cy="66" rx="50" ry="21"/></g><g class="head"><g class="ear l"><polygon class="fur" points="79,40 82,17 96,33"/><polygon class="inner" points="83,36 84.5,25 91,33"/></g><g class="ear r"><polygon class="fur" points="104,33 118,17 121,40"/><polygon class="inner" points="109,33 115.5,25 117,36"/></g><ellipse class="fur" cx="100" cy="52" rx="23" ry="19"/>' + EYES + '<path class="nose" d="M97.5 58 h5 l-2.5 3z"/><g class="whiskers"><path d="M80 60 L68 58"/><path d="M80 63 L69 65"/><path d="M120 60 L132 58"/><path d="M120 63 L131 65"/></g></g></g>';
-const ALOE = '<g class="cat cat-aloe" transform="translate(256 0) scale(-1 1)"><g class="tail"><path d="M32.7 83.4 L28.6 85.2 L24.6 84.9 L20.5 85.7 L17.0 84.2 L13.0 84.0 L10.3 81.4 L6.6 80.1 L5.0 76.7 L1.9 74.2 L1.7 70.4 L-0.5 66.9 L0.9 63.1 L0.2 59.0 L2.9 55.8 L3.8 51.6 L7.7 49.4 L10.1 45.6 L14.6 44.4 Q25.9 46.1 21.1 56.2 L17.4 59.1 L15.5 61.9 L14.7 64.5 L14.7 67.0 L15.5 69.6 L17.3 72.3 L20.4 74.8 L25.1 76.5 L31.4 76.8 Z"/><path class="streak" d="M22.6 80.3 Q15.2 77.6 11.7 74.6 T8.0 64.5 T12.4 54.8"/></g><g class="body"><ellipse class="fur" cx="68" cy="66" rx="50" ry="21"/><path class="patch" d="M19.7 60.6 A50 21 0 0 1 55.1 45.7 C55 53 46 62 34 63 C28 63.5 23 62.5 19.7 60.6 Z"/><g class="paws"><ellipse class="fur" cx="90" cy="84.5" rx="6.8" ry="3.9"/><ellipse class="fur" cx="105" cy="84.5" rx="6.8" ry="3.9"/><path class="toes" d="M88 86.4 v-2 M92 86.4 v-2 M103 86.4 v-2 M107 86.4 v-2"/></g></g><g class="head"><g class="ear l"><polygon class="fur" points="79,40 82,17 96,33"/><polygon class="inner" points="83,36 84.5,25 91,33"/></g><g class="ear r"><polygon class="fur" points="104,33 118,17 121,40"/><polygon class="inner" points="109,33 115.5,25 117,36"/></g><g class="fur"><path d="M80 57 L71.5 62.5 L78 63.5 L74 68.5 L82 67.5 L89 68 Z"/><path d="M120 57 L128.5 62.5 L122 63.5 L126 68.5 L118 67.5 L111 68 Z"/><ellipse cx="100" cy="52" rx="23" ry="19"/></g><g class="fur-fill"><path d="M80 57 L71.5 62.5 L78 63.5 L74 68.5 L82 67.5 L89 68 Z"/><path d="M120 57 L128.5 62.5 L122 63.5 L126 68.5 L118 67.5 L111 68 Z"/><ellipse cx="100" cy="52" rx="23" ry="19"/></g><path class="mask" d="M97.6 33.1 A23 19 0 0 0 77.29 55 C80.5 58.5 86.5 60 91.5 59.2 C95 58.4 96.7 55.5 96.8 52 L97.6 33.1 Z"/><path class="mask" d="M102.4 33.1 A23 19 0 0 1 122.71 55 C119.5 58.5 113.5 60 108.5 59.2 C105 58.4 103.3 55.5 103.2 52 L102.4 33.1 Z"/>' + EYES + '<path class="nose" d="M97.5 58 h5 l-2.5 3z"/><path class="mouth" d="M100 61 v1.6 M100 62.6 q-1.8 1.8 -3.6 0.4 M100 62.6 q1.8 1.8 3.6 0.4"/><g class="whiskers"><path d="M80 60 L66 57"/><path d="M80 63 L67 65.5"/><path d="M120 60 L134 57"/><path d="M120 63 L133 65.5"/></g></g></g>';
+export const BOBA = '<g class="cat cat-boba"><path class="tail" d="M26 76 C 4 78, 2 52, 23 57"/><g class="body"><ellipse class="fur" cx="68" cy="66" rx="50" ry="21"/></g><g class="head"><g class="ear l"><polygon class="fur" points="79,40 82,17 96,33"/><polygon class="inner" points="83,36 84.5,25 91,33"/></g><g class="ear r"><polygon class="fur" points="104,33 118,17 121,40"/><polygon class="inner" points="109,33 115.5,25 117,36"/></g><ellipse class="fur" cx="100" cy="52" rx="23" ry="19"/>' + EYES + '<path class="nose" d="M97.5 58 h5 l-2.5 3z"/><g class="whiskers"><path d="M80 60 L68 58"/><path d="M80 63 L69 65"/><path d="M120 60 L132 58"/><path d="M120 63 L131 65"/></g></g></g>';
+export const ALOE = '<g class="cat cat-aloe" transform="translate(256 0) scale(-1 1)"><g class="tail"><path d="M32.7 83.4 L28.6 85.2 L24.6 84.9 L20.5 85.7 L17.0 84.2 L13.0 84.0 L10.3 81.4 L6.6 80.1 L5.0 76.7 L1.9 74.2 L1.7 70.4 L-0.5 66.9 L0.9 63.1 L0.2 59.0 L2.9 55.8 L3.8 51.6 L7.7 49.4 L10.1 45.6 L14.6 44.4 Q25.9 46.1 21.1 56.2 L17.4 59.1 L15.5 61.9 L14.7 64.5 L14.7 67.0 L15.5 69.6 L17.3 72.3 L20.4 74.8 L25.1 76.5 L31.4 76.8 Z"/><path class="streak" d="M22.6 80.3 Q15.2 77.6 11.7 74.6 T8.0 64.5 T12.4 54.8"/></g><g class="body"><ellipse class="fur" cx="68" cy="66" rx="50" ry="21"/><path class="patch" d="M19.7 60.6 A50 21 0 0 1 55.1 45.7 C55 53 46 62 34 63 C28 63.5 23 62.5 19.7 60.6 Z"/><g class="paws"><ellipse class="fur" cx="90" cy="84.5" rx="6.8" ry="3.9"/><ellipse class="fur" cx="105" cy="84.5" rx="6.8" ry="3.9"/><path class="toes" d="M88 86.4 v-2 M92 86.4 v-2 M103 86.4 v-2 M107 86.4 v-2"/></g></g><g class="head"><g class="ear l"><polygon class="fur" points="79,40 82,17 96,33"/><polygon class="inner" points="83,36 84.5,25 91,33"/></g><g class="ear r"><polygon class="fur" points="104,33 118,17 121,40"/><polygon class="inner" points="109,33 115.5,25 117,36"/></g><g class="fur"><path d="M80 57 L71.5 62.5 L78 63.5 L74 68.5 L82 67.5 L89 68 Z"/><path d="M120 57 L128.5 62.5 L122 63.5 L126 68.5 L118 67.5 L111 68 Z"/><ellipse cx="100" cy="52" rx="23" ry="19"/></g><g class="fur-fill"><path d="M80 57 L71.5 62.5 L78 63.5 L74 68.5 L82 67.5 L89 68 Z"/><path d="M120 57 L128.5 62.5 L122 63.5 L126 68.5 L118 67.5 L111 68 Z"/><ellipse cx="100" cy="52" rx="23" ry="19"/></g><path class="mask" d="M97.6 33.1 A23 19 0 0 0 77.29 55 C80.5 58.5 86.5 60 91.5 59.2 C95 58.4 96.7 55.5 96.8 52 L97.6 33.1 Z"/><path class="mask" d="M102.4 33.1 A23 19 0 0 1 122.71 55 C119.5 58.5 113.5 60 108.5 59.2 C105 58.4 103.3 55.5 103.2 52 L102.4 33.1 Z"/>' + EYES + '<path class="nose" d="M97.5 58 h5 l-2.5 3z"/><path class="mouth" d="M100 61 v1.6 M100 62.6 q-1.8 1.8 -3.6 0.4 M100 62.6 q1.8 1.8 3.6 0.4"/><g class="whiskers"><path d="M80 60 L66 57"/><path d="M80 63 L67 65.5"/><path d="M120 60 L134 57"/><path d="M120 63 L133 65.5"/></g></g></g>';
 export const CATS_SVG = `<svg viewBox="0 0 256 90" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Boba and Aloe, asleep">${BOBA}${ALOE}<g class="zzz"><text x="117" y="36" style="font-size:8px">z</text><text x="123" y="26" style="font-size:10px">z</text><text x="129" y="16" style="font-size:12px">Z</text></g></svg>`;
 
 const ICONS = {
@@ -30,12 +30,12 @@ const icon = (n) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" 
 function closet() {
   const o = fashion.outfits;
   if (!o || !o.looks.length) return '';
-  const rows = o.looks.slice(0, 5);
+  const rows = o.looks.slice(0, 11);
   return `
     <button class="closet" type="button" data-prod="off-duty" ${W}>
       <span class="closet__box">
         <span class="closet__rod" aria-hidden="true"></span>
-        <span class="closet__looks">${rows.map((l, i) => `<span class="closet__look" style="--r:${[-3, 2, -1, 3, -2][i]}deg"><img src="media/fashion/thumbs/${esc(l.photo)}" alt="" loading="lazy"></span>`).join('')}</span>
+        <span class="closet__looks">${rows.map((l, i) => `<span class="closet__look" style="--r:${[-3, 2, -1, 3, -2, 1, -3, 2, -1, 3, -2][i]}deg"><img src="media/fashion/thumbs/${esc(l.photo)}" alt="" loading="lazy"></span>`).join('')}</span>
       </span>
       <span class="frame__plate"><b>${esc(o.title)}</b><span>My own outfits, ${o.looks.length} ${o.looks.length === 1 ? 'look' : 'looks'}</span></span>
     </button>`;
@@ -116,7 +116,8 @@ const ROOMS = {
       <span class="cab__art"><span class="cab__marquee">${esc(e.title)}</span>
         <span class="cab__face"><span class="cab__screen"><b>Out of order</b></span><span class="cab__deck"><i class="stick"></i><i class="btn"></i></span><span class="cab__base"><i></i></span></span></span>
       <span class="placard"><b>Earlier: ${esc(e.title)}</b><span>${esc(e.text)}</span></span>
-    </div>`).join(''),
+    </div>`).join('') + `
+    <div class="scores" ${W} aria-hidden="true"><b>HIGH SCORES</b><span><i>CANDIEZ</i><em>10M+ PLAYS</em></span><span><i>TIDES</i><em>23 CAVES</em></span><span><i>TIDES</i><em>8 BOSSES</em></span><span><i>TIDES</i><em>5 SEAS</em></span><span><i>CREATURES</i><em>4 PLAYER CO-OP</em></span></div>`,
 
   study: () => `
     <div class="cork" ${W}>
@@ -129,7 +130,7 @@ const ROOMS = {
     <div class="desk" ${W}>
       <span class="desk__note">wake us?</span>
       <button class="desk__cats" type="button" aria-label="Boba and Aloe. Click to wake them.">${CATS_SVG}</button>
-      <span class="desk__lamp lampglow" aria-hidden="true"></span>
+      <span class="desk__lamp" aria-hidden="true"></span>
       <span class="desk__top"></span><span class="desk__legs"></span>
     </div>`,
 
@@ -172,7 +173,7 @@ const ROOMS = {
     <h2 class="hello" ${W}>Say hello</h2>
     <div class="boxes" ${W}>
       <a class="pobox" href="mailto:${esc(site.email)}"><small>EMAIL</small><b>${esc(site.email)}</b></a>
-      ${site.links.map((l) => `<a class="pobox" href="${esc(l.href)}" target="_blank" rel="noopener"><small>${esc(l.label.toUpperCase())}</small><b>${esc(l.href.replace(/^https?:\/\//, ''))}</b></a>`).join('')}
+      ${site.links.map((l) => `<a class="pobox" href="${esc(l.href)}" target="_blank" rel="noopener"><small>${esc(l.label.toUpperCase())}</small><b>${esc(l.href.replace(/^https?:\/\//, '').replace(/^linkedin\.com\//, ''))}</b></a>`).join('')}
     </div>
     <a class="printer" href="${esc(site.cv)}" target="_blank" rel="noopener" data-cv ${W} aria-label="Print CV: opens my CV as a PDF"><span class="printer__paper"></span><span class="printer__body">PRINT CV</span></a>
     <div class="shelf" ${W}><b>On the shelf</b>${archive.map((a) => `<a href="${esc(a.href)}" target="_blank" rel="noopener"><span>${esc(a.title)}</span><small>${esc(a.year)}. ${esc(a.text)}</small></a>`).join('')}</div>`,

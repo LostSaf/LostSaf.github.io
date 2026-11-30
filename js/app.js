@@ -5,9 +5,9 @@
 // layer, little Me pushes the roller across, and the real page is swapped in
 // behind it at the same scroll position.
 
-import './interior.js'; // paints the rooms' pixel art tiles before anything renders
+import { pixelCats } from './interior.js'; // paints the rooms' pixel art tiles before anything renders
 import { runIntro } from './intro.js';
-import { homeHTML, projectHTML, cvHTML, panelHTML, bySlug, esc } from './pages.js';
+import { homeHTML, projectHTML, cvHTML, panelHTML, bySlug, esc, BOBA, ALOE } from './pages.js';
 import { floors, fashion, site } from './data.js';
 import { landingShow, watchFloors, stopWatching, buildAll, carAnchor, mountLift, goToThing } from './director.js';
 import { me, show, hop, say, tween, setRoller, interrupt, reduced, SCALE, ease } from './stage.js';
@@ -26,6 +26,7 @@ let homeScroll = 0;
 let transitioning = false;
 let queued = null;
 let pendingScroll = null;
+let catArt = null; // the cats' pixel drawing, made once
 
 document.getElementById('cv').innerHTML = cvHTML();
 panel.innerHTML = panelHTML();
@@ -112,6 +113,12 @@ function mountHome(root) {
 
   // the cats wake up when you poke them
   const cats = root.querySelector('.desk__cats');
+  // their drawing, redrawn on the pixel grid once, then kept for every visit to the study
+  (catArt ||= pixelCats(BOBA, ALOE)).then(({ asleep, awake }) => {
+    cats.style.setProperty('--cats-asleep', asleep);
+    cats.style.setProperty('--cats-awake', awake);
+    cats.classList.add('is-pixel');
+  }).catch(() => {});
   cats.addEventListener('click', () => {
     const awake = cats.classList.toggle('is-awake');
     sfx.blip();
@@ -119,6 +126,21 @@ function mountHome(root) {
     clearTimeout(cats._t);
     if (awake) cats._t = setTimeout(() => cats.classList.remove('is-awake'), 4000);
   });
+
+  // the wardrobe shows as many looks as fit on its rail, never half a look
+  const looks = [...root.querySelectorAll('.closet__look')];
+  if (looks.length) {
+    const rail = looks[0].parentElement;
+    const fit = () => {
+      looks.forEach((l) => { l.hidden = false; });
+      const w = rail.clientWidth, one = looks[0].offsetWidth, gap = parseFloat(getComputedStyle(rail).columnGap) || 0;
+      const n = Math.max(1, Math.floor((w + gap) / (one + gap)));
+      looks.forEach((l, i) => { l.hidden = i >= n; });
+    };
+    const ro = new ResizeObserver(fit);
+    ro.observe(rail);
+    offs.push(() => ro.disconnect());
+  }
 
   // fitting room
   const mirror = root.querySelector('[data-mirror]');

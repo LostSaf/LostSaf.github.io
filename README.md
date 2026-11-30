@@ -58,6 +58,7 @@ js/intro.js         wave equation, lacquer shader, shatter
 js/sprite.js        little Me's pixel maps and the bitmap font
 js/stage.js         the canvas he lives on
 js/sky.js           the sky, the hills, the ground and everything that lives there
+js/interior.js      the rooms' pixel art: walls, floors, furniture, the one frame every box wears, and Boba and Aloe redrawn on the grid
 js/print.js         the pixel build effect, the name sampler
 js/sfx.js           every sound, synthesised
 js/pages.js         page templates

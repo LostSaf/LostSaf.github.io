@@ -284,8 +284,128 @@ const frame = (c) => tile(2 * c + 1, 2 * c + 1, (px, w, h) => {
 root.setProperty('--px-frame', frame(4));     // corners 4 art pixels: border-image-slice 12
 root.setProperty('--px-frame-sm', frame(2));  // for small things: slice 6
 // a wooden shelf bracket
-root.setProperty('--px-bracket', tile(7, 6, (px) => stamp(px, 0, 0, ['kkkkkkk', 'kwwwwk.', 'kwwwk..', 'kwwk...', 'kwk....', 'kk.....'], { k: INK, w: '#7a5a3a' })));
+const BRACKET = ['kkkkkkk', 'kwwwwk.', 'kwwwk..', 'kwwk...', 'kwk....', 'kk.....'];
+root.setProperty('--px-bracket', tile(7, 6, (px) => stamp(px, 0, 0, BRACKET, { k: INK, w: '#7a5a3a' })));
+root.setProperty('--px-bracket-r', tile(7, 6, (px) => stamp(px, 0, 0, BRACKET.map((r) => [...r].reverse().join('')), { k: INK, w: '#7a5a3a' })));
+// the elevator's buttons: a pixel disc, and the lit one for the floor you are on
+root.setProperty('--px-disc', sprite(13, 13, [{ in: ell(6.5, 6.5, 5.9, 5.9), c: lightL('#e6e6e6', 6.5, 12) }]));
+root.setProperty('--px-disc-on', sprite(13, 13, [{ in: ell(6.5, 6.5, 5.9, 5.9), c: lightL('#ffcf3f', 6.5, 12) }], (px) => px(4, 4, '#fff6c9')));
+root.setProperty('--px-disc-sm', sprite(10, 10, [{ in: ell(5, 5, 4.4, 4.4), c: lightL('#e6e6e6', 5, 9) }]));
+root.setProperty('--px-disc-sm-on', sprite(10, 10, [{ in: ell(5, 5, 4.4, 4.4), c: lightL('#ffcf3f', 5, 9) }]));
+// the dial on the water tank: a pixel sun and moon, on a dotted arc
+root.setProperty('--px-sun', sprite(9, 9, [{ in: ell(4.5, 4.5, 3.9, 3.9), c: lightL('#ffcf3f', 4.5, 8) }], (px) => px(3, 3, '#fff6c9')));
+root.setProperty('--px-moon', sprite(9, 9, [{ in: ell(4.5, 4.5, 3.9, 3.9), c: lightL('#aebbe0', 4.5, 8) }], (px) => { px(3, 5, '#8592bd'); px(5, 3, '#8592bd'); px(2, 2, '#dde3f3'); }));
+// the orb runs along 50% + cos*42% across and 92% - sin*80% down the dial (js/app.js)
+root.setProperty('--px-arc', tile(35, 17, (px) => {
+  for (let a = 0; a <= 180; a += 12) { const t = (a * Math.PI) / 180; px(Math.floor(17.5 + Math.cos(t) * 14.6), Math.floor(15.9 - Math.sin(t) * 13.7), 'rgba(27, 26, 34, .45)'); }
+}));
+// the red beacon on the tank's mast, the desk lamp's shade, and the little egg by the secrets count
+root.setProperty('--px-beacon', tile(5, 5, (px) => stamp(px, 0, 0, ['.kkk.', 'krrrk', 'krRrk', 'krrrk', '.kkk.'], { k: INK, r: '#ff3b30', R: '#ffb3a8' })));
+root.setProperty('--px-egg', tile(4, 5, (px) => stamp(px, 0, 0, ['.kk.', 'kYyk', 'kyyk', 'kyyk', '.kk.'], { k: INK, y: '#ffcf3f', Y: '#fff6c9' })));
+root.setProperty('--px-lamp', sprite(20, 10, [{ in: both(ell(10, 10.4, 9.3, 9.6), (x, y) => y <= 9.5), c: lightL('#2a6436', 10, 18) }]));
+// the water tank's domed top, with a finial
+root.setProperty('--px-tankroof', sprite(56, 10, [
+  { in: both(ell(28, 10, 27, 8.6), (x, y) => y <= 9.5), c: lightL('#6d4024', 28, 52) },
+  { in: box(26, 0, 4, 3), c: '#8a5a36', seam: true },
+]));
+// string lights: a wire sagging between hooks, a warm bulb at the bottom of every loop
+root.setProperty('--px-lights', tile(16, 13, (px) => {
+  for (let x = 0; x < 16; x++) px(x, Math.round(1 + 5.4 * Math.sin((x / 16) * Math.PI)), '#3b2f2a');
+  stamp(px, 6, 7, ['.kkk.', 'kyyyk', 'kyYyk', '.kkk.'], { k: INK, y: '#ffe680', Y: '#fff6c9' });
+}));
+// an envelope's front pocket: a V cut at the top, and the folds running up to its point
+root.setProperty('--px-env', sprite(96, 37, [
+  { in: poly([[1, 1], [48, 21], [95, 1], [95, 36], [1, 36]]), c: (x) => (x < 30 ? '#fbe9d4' : x > 66 ? '#ecd2b6' : '#f6e0c8') },
+], (px) => { for (let i = 0; i <= 24; i++) { px(Math.round(1 + i * 1.95), Math.round(35 - i * 0.6), 'rgba(27, 26, 34, .35)'); px(Math.round(94 - i * 1.95), Math.round(35 - i * 0.6), 'rgba(27, 26, 34, .35)'); } }));
 // the round floor number badge, as a pixel disc
 root.setProperty('--px-badge', sprite(19, 19, [{ in: ell(9.5, 9.5, 8.6, 8.6), c: lightL('#fbfaf6', 9.5, 17) }]));
 for (const k of ['plant', 'cage', 'clock', 'roses', 'pigeon']) root.setProperty(`--tex-${k}`, SPRITE[k]());
 DRESSES.forEach((d, i) => root.setProperty(`--tex-dress-${i}`, dressForm(d)));
+
+// ------------------------------------------------------------------ the cats, on the pixel grid
+// Boba and Aloe are the add-on's own vector drawings. Rather than redraw them, they are
+// rendered at four times the size and read back a block at a time: every pixel takes the
+// nearest of the cats' own colours, small features (eyes, noses, inner ears) win their block
+// if they are in it at all, and an ink outline goes round the edge. Asleep and awake.
+// outlines drawn heavier so they land on whole pixels; whiskers, toes and mouths are too fine to keep
+const CAT_STYLE = '.whiskers,.toes,.mouth{display:none}.fur{stroke:#1b1a22;stroke-width:3}.cat-boba .fur{fill:#1e1b22}.cat-boba .inner{fill:#e58fa5}'
+  + '.cat-aloe .fur,.cat-aloe .fur-fill ellipse,.cat-aloe .fur-fill path{fill:#f7f2ea}.cat-aloe .fur-fill{stroke:none}'
+  + '.cat-aloe .mask,.cat-aloe .patch,.cat-aloe .tail{fill:#8b5a3c}.cat-aloe .inner{fill:#6b4430}.streak{fill:none;stroke:#6b4430;stroke-width:2}'
+  + '.tail{fill:none;stroke:#1e1b22;stroke-width:7;stroke-linecap:round}.cat-aloe .tail path{stroke:#1b1a22;stroke-width:1}.cat-aloe .tail{stroke:none}'
+  + '.nose{fill:#e58fa5}.whiskers path,.eyes-closed path,.toes,.mouth{stroke:#8d8794;stroke-width:1.2;fill:none}.cat-boba .whiskers path{stroke:#b9b4c0}'
+  + '.eyes-closed path{stroke:#f7f2ea;stroke-width:2.6}.cat-aloe .eyes-closed path{stroke:#3b2a20}.iris{fill:#43c06d}.cat-aloe .iris{fill:#5aa7ff}.pupil{fill:#1b1a22}.shine{fill:#fff}';
+const CAT_PAL = ['#1e1b22', '#e58fa5', '#f7f2ea', '#8b5a3c', '#6b4430', '#43c06d', '#5aa7ff', '#3b2a20', '#8d8794', '#b9b4c0', '#ffffff'].map((h) => [h, rgb(h)]);
+const FEATURE = new Set(['#e58fa5', '#43c06d', '#5aa7ff', '#3b2a20']);
+
+const stampOut = (out, x0, y0, rows, pal) => rows.forEach((r, y) => [...r].forEach((ch, x) => { if (out[y0 + y]?.[x0 + x] !== undefined) out[y0 + y][x0 + x] = pal[ch]; }));
+export async function pixelCats(boba, aloe) {
+  const W = 96, H = 34, K = 4;
+  const svg = (awake) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 90" width="${W * K}" height="${H * K}" preserveAspectRatio="none"><style>${CAT_STYLE}${awake ? '.eyes-closed{display:none}' : '.eyes-open{display:none}'}</style>${boba}${aloe}</svg>`;
+  const load = (s) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(s); });
+  // the nearest of the cats' colours, or nothing for an edge pixel blended between two of them
+  const nearest = (r, g, b) => { let best = null, d = 1e9; for (const [h, c] of CAT_PAL) { const e = (c[0] - r) ** 2 + (c[1] - g) ** 2 + (c[2] - b) ** 2; if (e < d) { d = e; best = h; } } return d > 1600 ? null : best; };
+  const draw = async (awake) => {
+    const big = document.createElement('canvas');
+    big.width = W * K; big.height = H * K;
+    const bg = big.getContext('2d');
+    bg.drawImage(await load(svg(awake)), 0, 0);
+    const d = bg.getImageData(0, 0, big.width, big.height).data;
+    const out = Array.from({ length: H }, () => Array(W).fill(null));
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const count = new Map();
+      let solid = 0;
+      for (let j = 0; j < K; j++) for (let i = 0; i < K; i++) {
+        const o = ((y * K + j) * big.width + (x * K + i)) * 4;
+        if (d[o + 3] < 140) continue;
+        solid++;
+        const h = nearest(d[o], d[o + 1], d[o + 2]);
+        if (h) count.set(h, (count.get(h) || 0) + 1);
+      }
+      if (solid < 7 || !count.size) continue;
+      const ranked = [...count].sort((a, b) => b[1] - a[1]);
+      const feat = ranked.find(([h, n]) => FEATURE.has(h) && n >= 2);
+      // closed eyes on the black cat are light strokes on dark fur
+      const lid = !awake && ranked[0][0] === '#1e1b22' && (count.get('#f7f2ea') || 0) >= 3 ? '#f7f2ea' : null;
+      out[y][x] = feat ? feat[0] : lid || ranked[0][0];
+    }
+    // a lone pixel of a plain colour is a scrap of a whisker or an outline: it takes its neighbours' colour
+    const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+    const clean = out.map((r) => r.slice());
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      const c = out[y][x];
+      if (!c || FEATURE.has(c) || (!awake && c === '#f7f2ea')) continue;
+      const near = N4.map(([dx, dy]) => out[y + dy]?.[x + dx]).filter(Boolean);
+      if (near.includes(c) || near.length < 3) continue;
+      const count = {};
+      near.forEach((n) => { count[n] = (count[n] || 0) + 1; });
+      clean[y][x] = Object.entries(count).sort((a, b) => b[1] - a[1])[0][0];
+    }
+    out.splice(0, H, ...clean);
+    // open eyes are too small to come through the grid whole: find each one, paint it over
+    // with the fur around it, and draw it again by hand, three pixels across with a shine and a pupil
+    const eyes = [];
+    if (awake) for (const iris of ['#43c06d', '#5aa7ff']) {
+      const pts = [];
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) if (out[y][x] === iris) pts.push([x, y]);
+      if (!pts.length) continue;
+      const xs = pts.map((p) => p[0]), mid = (Math.min(...xs) + Math.max(...xs)) / 2;
+      for (const side of [pts.filter((p) => p[0] < mid), pts.filter((p) => p[0] >= mid)]) {
+        if (!side.length) continue;
+        const cx = Math.round(side.reduce((s, p) => s + p[0], 0) / side.length), cy = Math.round(side.reduce((s, p) => s + p[1], 0) / side.length);
+        const ring = [];
+        for (const [x, y] of side) for (const [dx, dy] of N4) { const n = out[y + dy]?.[x + dx]; if (n && n !== iris && !FEATURE.has(n)) ring.push(n); }
+        const fur = ring.sort((a, b) => ring.filter((v) => v === b).length - ring.filter((v) => v === a).length)[0] || INK;
+        for (const [x, y] of side) out[y][x] = fur;
+        eyes.push([cx, cy, iris]);
+      }
+    }
+    for (const [cx, cy, iris] of eyes) stampOut(out, cx - 1, cy - 1, ['wii', 'iki'], { w: '#ffffff', k: INK, i: iris });
+    return tile(W, H, (px) => {
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        if (out[y][x]) px(x, y, out[y][x]);
+        else if ([[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => out[y + dy]?.[x + dx])) px(x, y, INK);
+      }
+    });
+  };
+  return { asleep: await draw(false), awake: await draw(true) };
+}

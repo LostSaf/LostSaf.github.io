@@ -1189,3 +1189,170 @@ body.is-intro .panel { display: none; }
 .lab-shelf::before, .lab-shelf::after { content: ""; position: absolute; top: 15px; width: 21px; height: 18px; background: var(--px-bracket) no-repeat; }
 .lab-shelf::before { left: 12%; }
 .lab-shelf::after { right: 12%; transform: scaleX(-1); }
+
+/* ==========================================================================
+   Every floor, checked: labels in the sign font, the last smooth shapes
+   redrawn on the pixel grid (js/interior.js), and no floating or empty corners.
+   ========================================================================== */
+/* labels and small print in the sign font; the debug panel and its log stay as code */
+.intro-hint { font: 400 16px/1 var(--f-sign); letter-spacing: .08em; }
+.skiplink { font: 400 18px/1 var(--f-sign); }
+.notice__now { font: 400 18px/1.15 var(--f-sign); letter-spacing: .02em; }
+.atelier__stats { font: 400 18px/1.05 var(--f-sign); letter-spacing: .02em; }
+.tag small { font: 400 15px/1 var(--f-sign); }
+.tape { font: 400 18px/1.2 var(--f-sign); }
+.lb__hint { font: 400 16px/1.3 var(--f-sign); letter-spacing: .03em; }
+.pmeta { font: 400 18px/1.3 var(--f-sign); letter-spacing: .02em; }
+.counter span { font: 400 16px/1.15 var(--f-sign); }
+.viewer__cap { font: 400 18px/1.2 var(--f-sign); letter-spacing: .02em; }
+.credit { font: 400 16px/1.35 var(--f-sign); letter-spacing: .02em; }
+.rack__screen { font: 400 15px/16px var(--f-sign); letter-spacing: .06em; }
+
+/* the elevator: a pixel framed call panel with pixel buttons, and a pixel framed car */
+.panel {
+  background: #b7bec9; border-radius: 0; box-shadow: inset 0 3px 0 rgba(255, 255, 255, .45), inset 0 -3px 0 rgba(0, 0, 0, .16);
+  border: 3px solid transparent; border-image: var(--px-frame) 12 / 12px / 0 stretch; background-clip: padding-box;
+  filter: drop-shadow(0 4px 0 var(--ink));
+}
+.panel__screen { border-radius: 0; border: 3px solid transparent; border-image: var(--px-frame-sm) 6 / 6px / 0 stretch; background-clip: padding-box; }
+.panel button {
+  width: 39px; height: 39px; border: 0; border-radius: 0; box-shadow: none;
+  background: var(--px-disc) center / 39px 39px no-repeat; filter: drop-shadow(0 3px 0 var(--ink));
+  transition: transform .1s, filter .1s;
+}
+.panel button:active { box-shadow: none; filter: drop-shadow(0 1px 0 var(--ink)); }
+.panel button[aria-current="true"] { background: var(--px-disc-on) center / 39px 39px no-repeat; box-shadow: none; filter: drop-shadow(0 3px 0 var(--ink)) drop-shadow(0 0 7px rgba(255, 207, 63, .85)); }
+.panel .panel__small { width: 39px; height: 27px; background: #e6e6e6; border-radius: 0; border: 3px solid transparent; border-image: var(--px-frame-sm) 6 / 6px / 0 stretch; background-clip: padding-box; }
+.panel__eggs::before { width: 12px; height: 15px; border: 0; border-radius: 0; background: var(--px-egg) no-repeat; vertical-align: -3px; }
+@media (max-width: 860px) {
+  .panel button { width: 30px; height: 30px; background: var(--px-disc-sm) center / 30px 30px no-repeat; }
+  .panel button[aria-current="true"] { background: var(--px-disc-sm-on) center / 30px 30px no-repeat; }
+  .panel .panel__small { width: 34px; height: 30px; background: #e6e6e6; }
+}
+.car__box {
+  background: #f6e8c0; box-shadow: inset 0 9px 0 #c9a65a, inset 0 0 0 6px #c9a65a;
+  border: 3px solid transparent; border-image: var(--px-frame) 12 / 12px / 0 stretch; background-clip: padding-box;
+}
+.car__lamp { border-radius: 0; border: 3px solid transparent; border-image: var(--px-frame-sm) 6 / 6px / 0 stretch; background-clip: padding-box; }
+
+/* the roof: a pixel dome on the water tank, a pixel beacon, and a pixel sun or moon on the dial */
+.tank__body { border-radius: 0; border: 3px solid transparent; border-image: var(--px-frame) 12 / 12px / 0 stretch; background-clip: padding-box; }
+.tank__body::before { left: -12px; right: -12px; top: -33px; height: 30px; border: 0; border-radius: 0; background: var(--px-tankroof) center bottom / 100% 30px no-repeat; }
+.tank__mast::before { width: 15px; height: 15px; margin-left: -7.5px; top: -14px; border: 0; border-radius: 0; background: var(--px-beacon) no-repeat; box-shadow: none; filter: drop-shadow(0 0 calc(3px + var(--night) * 8px) #ff3b30); }
+.dial__arc { border: 0; border-radius: 0; background: var(--px-arc) 0 0 no-repeat; }
+.dial__orb {
+  width: 27px; height: 27px; margin: -13.5px 0 0 -13.5px; border: 0; border-radius: 0;
+  background: var(--px-sun) no-repeat; box-shadow: none; filter: drop-shadow(0 0 calc(4px + (1 - var(--night)) * 5px) rgba(255, 207, 63, .9));
+}
+.dial.is-night .dial__orb { background: var(--px-moon) no-repeat; box-shadow: none; filter: drop-shadow(0 0 6px rgba(200, 220, 255, .8)); }
+
+/* the studio: each monitor stands on its desk, and each desk is on brackets */
+.monitor { gap: 0; }
+.monitor__body { border-radius: 0; }
+.monitor .placard { margin-top: 24px; }
+.monitor__desk { position: relative; border-radius: 0; }
+.monitor__desk::before, .monitor__desk::after { content: ""; position: absolute; top: calc(100% + 3px); width: 21px; height: 18px; background: var(--px-bracket) no-repeat; }
+.monitor__desk::before { left: 4%; }
+.monitor__desk::after { right: 4%; background-image: var(--px-bracket-r); }
+.desk__lamp::before { left: 7px; right: auto; width: 60px; height: 30px; border: 0; border-radius: 0; background: var(--px-lamp) no-repeat; }
+
+/* the arcade: four cabinets to a row, and a high score board in the row with the old game */
+.cab { width: clamp(180px, calc((100% - 3 * clamp(20px, 3vw, 44px)) / 4 - 1px), 236px); }
+.scores {
+  position: relative; z-index: 4; align-self: center; width: 340px; max-width: 100%;
+  display: grid; gap: 7px; padding: 14px 18px 14px; counter-reset: rank;
+  background: #0c0a1e; color: #f6f1ff; font: 400 20px/1 var(--f-sign); letter-spacing: .05em;
+  border: 3px solid transparent; border-image: var(--px-frame) 12 / 12px / 0 stretch; background-clip: padding-box;
+  filter: drop-shadow(0 6px 0 rgba(0, 0, 0, .35));
+}
+.scores b { font-weight: 400; font-size: 28px; color: var(--accent); text-align: center; margin-bottom: 4px; text-shadow: 0 0 calc(2px + var(--night) * 8px) rgba(255, 79, 163, .8); }
+.scores span { display: grid; grid-template-columns: 2.2ch 1fr auto; gap: 10px; counter-increment: rank; }
+.scores span::before { content: counter(rank); color: #8f86b3; }
+.scores i { font-style: normal; color: #3df07a; }
+.scores em { font-style: normal; color: #ffcf3f; }
+
+/* the study: Boba and Aloe on the pixel grid (js/interior.js redraws their drawing) */
+.desk__cats.is-pixel { height: 102px; background: var(--cats-asleep) center bottom / 288px 102px no-repeat; }
+.desk__cats.is-pixel.is-awake { background-image: var(--cats-awake); }
+.desk__cats.is-pixel svg { display: none; }
+.desk__cats.is-pixel::after {
+  content: "z Z"; position: absolute; left: 47%; top: 4px; font: 400 18px/1 var(--f-sign); color: var(--ink); letter-spacing: .1em;
+  animation: pxzz 3s steps(3) infinite;
+}
+.desk__cats.is-pixel.is-awake::after { content: none; }
+@keyframes pxzz { 0% { transform: translate(0, 9px); opacity: 0; } 34% { opacity: 1; } 100% { transform: translate(9px, -6px); opacity: 0; } }
+
+/* the gifts: string lights and envelopes on the pixel grid */
+.lights { height: 39px; background: var(--px-lights) 0 0 / 48px 39px repeat-x; }
+.env { width: 288px; max-width: 100%; }
+.env__front { height: 111px; border: 0; clip-path: none; background: var(--px-env) center bottom / 100% 111px no-repeat; image-rendering: pixelated; }
+.env__front::after { content: none; }
+
+/* the atelier: the wardrobe takes its whole row, and the mirror is a pixel framed glass */
+.closet { flex: 1 1 100%; min-width: 0; grid-template-columns: minmax(0, 1fr); }
+.closet__looks { justify-content: space-around; }
+.closet__look { width: 74px; flex: 0 0 auto; }
+.closet__look[hidden] { display: none; }
+.closet__look { border: 3px solid transparent; border-image: var(--px-frame-sm) 6 / 6px / 0 stretch; background-clip: padding-box; }
+.closet__look::before { border-radius: 0; }
+.mirror {
+  border-radius: 0; background: #e4e9ec; box-shadow: inset 6px 6px 0 #f8efe6;
+  border: 3px solid transparent; border-image: var(--px-frame) 12 / 12px / 0 stretch; background-clip: padding-box;
+}
+.mirror canvas { border-radius: 0; background: #dfe6ea; }
+
+/* the mailroom: the boxes two by two, and the one thing on the shelf on a shelf its own size */
+.boxes { grid-template-columns: repeat(2, minmax(0, 1fr)); flex: 0 1 640px; }
+.shelf { flex: 0 1 auto; border-bottom: 0; padding-bottom: 0; position: relative; margin-bottom: 30px; }
+.shelf::after {
+  content: ""; position: absolute; left: -12px; right: -12px; bottom: -24px; height: 18px;
+  background: linear-gradient(#b98a5c 0 3px, #9b7650 3px 12px, #7a5a3a 12px);
+  border: 3px solid transparent; border-image: var(--px-frame-sm) 6 / 6px / 0 stretch; background-clip: padding-box;
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .2));
+}
+.shelf::before { content: ""; position: absolute; left: 6px; right: 6px; bottom: -42px; height: 18px; background: var(--px-bracket) 0 0 no-repeat, var(--px-bracket-r) 100% 0 no-repeat; }
+.pobox::after { border-radius: 0; }
+
+/* the cornerstone: the same frame as everything else in the building */
+.cornerstone__stone, .cornerstone ol {
+  border: 3px solid transparent; border-image: var(--px-frame) 12 / 12px / 0 stretch; background-clip: padding-box;
+}
+.cornerstone__stone { box-shadow: inset 0 0 0 6px #b8b0a1; filter: drop-shadow(0 4px 0 var(--ink)); }
+.cornerstone ol { box-shadow: none; filter: drop-shadow(5px 5px 0 var(--ink)); }
+@media (max-width: 520px) {
+  .boxes { grid-template-columns: minmax(0, 1fr); }
+  .cab { width: 100%; }
+}
+/* cabinets stand in a line, whatever the length of the card under them */
+[data-floor="arcade"] .room { align-items: flex-start; }
+.desk__lamp { height: 134px; z-index: 4; }
+.desk__lamp::after { height: 104px; }
+/* the atelier's numbers on a plaque, clear of the dado rail; the wardrobe's plate its own size */
+.atelier__stats {
+  padding: 12px 16px 14px; background: #3d0f1a; color: #f8efe6;
+  border: 3px solid transparent; border-image: var(--px-frame) 12 / 12px / 0 stretch; background-clip: padding-box;
+  filter: drop-shadow(0 5px 0 rgba(0, 0, 0, .35));
+}
+.closet .frame__plate { justify-self: start; min-width: 260px; }
+.shelf { margin-bottom: 48px; }
+/* the cornerstone's five notes: three over two, both rows full */
+@media (min-width: 861px) {
+  .cornerstone ol { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .cornerstone li { grid-column: span 2; }
+  .cornerstone li:nth-last-child(-n + 2) { grid-column: span 3; }
+}
+/* the workshop's tags read in the sign font, like every other label in the building */
+.tag { font: 400 19px/1 var(--f-sign); letter-spacing: .02em; text-align: left; padding: 6px 12px 4px 22px; }
+.tag small { font-size: 16px; opacity: .65; }
+.atelier__stats span { max-width: 11em; }
+/* on a phone the panel is a strip along the bottom: a top edge only, and it fits a narrow screen */
+@media (max-width: 860px) {
+  .panel { border: 0; border-top: 3px solid var(--ink); border-image: none; filter: none; gap: 3px; }
+  .panel .panel__small { width: 32px; }
+}
+@media (max-width: 400px) {
+  .panel button, .panel button[aria-current="true"] { width: 27px; height: 27px; background-size: 27px 27px; image-rendering: pixelated; }
+  .panel .panel__small { width: 30px; height: 27px; font-size: 12px; }
+}
+/* the street already runs the full width of the page: no negative margins pushing it off the sides */
+.street { margin-left: 0; margin-right: 0; }
