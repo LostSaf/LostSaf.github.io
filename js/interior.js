@@ -5,6 +5,8 @@
 // stylesheet as custom properties: --tex-wall-studio, --tex-floor-arcade and so on.
 // Also here: the dithered shadow under each ceiling and the cone of lamplight.
 
+import { fashion } from './data.js';
+
 const S = 3;                         // screen pixels per art pixel, as in the sky
 
 // ------------------------------------------------------------------ colour
@@ -245,16 +247,69 @@ const SPRITE = {
     { in: ell(12.5, 4.4, 2.7, 2.7), c: '#7b8494', seam: true },
   ], (px) => { px(13, 4, INK); px(15, 5, '#e0a040'); px(11, 6, '#5f9f8c'); px(12, 6, '#7f5fa0'); px(7, 12, '#e7838f'); px(9, 12, '#e7838f'); }),
 };
-// a dress form, in each of the dresses it can wear
-const DRESSES = ['#ff4fa3', '#2b44e0', '#ffcf3f', '#24202c', '#3a9d4f', '#efe7d4', '#c8202f'];
-const dressForm = (dress) => sprite(28, 64, [
-  { in: box(12, 1, 4, 4), c: WOOD },
-  { in: ell(14, 15, 9, 10.5), c: lightL(CREAM, 14, 18), seam: true },
-  { in: poly([[6, 21], [22, 21], [26.5, 44], [1.5, 44]]), c: lightL(dress, 14, 25), seam: true },
-  { in: box(6, 21, 16, 2), c: lit(dress, 0.3), seam: false, line: false },
-  { in: box(13, 44, 2, 15), c: WOOD, seam: true },
-  { in: poly([[4, 59], [24, 59], [26, 63], [2, 63]]), c: lightL(WOOD, 14, 24), seam: true },
-]);
+// the mannequin, in each of the looks it can wear (js/data.js, fashion.stand): an egg head,
+// a jacket or coat over an inner layer, wide trousers to the floor, chains where I wear them
+const FORM = '#e8dcc6';
+const mannequin = (L) => {
+  const len = { tank: 15, crop: 14, jacket: 18, long: 31 }[L.top];
+  const hem = 11 + len, long = L.top === 'long', open = L.top === 'jacket' || long;
+  const coat = (x) => (x < 9 ? L.L : x > 17 ? L.C : L.c);
+  const legs = (x) => (x < 8 ? lit(L.p, 0.14) : x > 18 ? L.P : L.p);
+  const arms = L.sleeves || (L.top === 'tank' || L.top === 'crop' ? FORM : null);
+  const layers = [
+    { in: poly([[6.5, 27], [13, 27], [12.6, 60], [4, 60]]), c: legs },
+    { in: poly([[13, 27], [19.5, 27], [22, 60], [13.4, 60]]), c: legs, seam: true },
+    { in: box(3.5, 60, 9, 2.5), c: L.shoe, seam: true },
+    { in: box(13.5, 60, 9, 2.5), c: L.shoe, seam: true },
+    { in: box(6, 11, 14, 17), c: FORM },
+    { in: box(12, 8.8, 2, 2.6), c: FORM },
+    { in: ell(13, 5, 3.4, 4.2), c: lightL(FORM, 13, 7) },
+    { in: box(2.5, 11.5, 3, 18), c: arms || coat, seam: true },
+    { in: box(20.5, 11.5, 3, 18), c: arms || coat, seam: true },
+    { in: box(3, 29.5, 2, 2), c: FORM, seam: true },
+    { in: box(21, 29.5, 2, 2), c: FORM, seam: true },
+    { in: long ? poly([[5.5, 11], [20.5, 11], [22.5, hem], [3.5, hem]]) : poly([[5.5, 11], [20.5, 11], [20, hem], [6, hem]]), c: coat, seam: true },
+    { in: poly([[10.5, 11], [15.5, 11], [13, 17.5]]), c: L.i, seam: true },
+  ];
+  if (open) layers.push({ in: box(12, 16, 2, (long ? 27 : hem) - 16), c: L.i, line: false });
+  if (long) layers.push({ in: box(12, 27, 2, hem - 27), c: L.p, line: false });
+  if (L.tie) layers.push({ in: box(12.5, 11.5, 1, 9), c: L.tie, line: false });
+  if (!open) layers.push({ in: box(6.5, hem - 0.5, 13, 1.2), c: '#1b1a22', line: false });
+  if (L.hat === 'helmet') layers.push({ in: ell(13, 4.6, 3.9, 4.7), c: lightL('#1d1b24', 13, 7), seam: true }, { in: box(9.5, 4, 7.5, 1.6), c: '#7fe0ff', seam: true });
+  if (L.hat === 'cap') layers.push({ in: box(9.4, 0.6, 7.2, 2.6), c: '#24202c', seam: true }, { in: box(13, 2.4, 6.4, 1.1), c: '#24202c', seam: true });
+  if (L.eyes === 'shades' && L.hat !== 'helmet') layers.push({ in: box(10.2, 4.4, 5.8, 1.3), c: INK, line: false });
+  return sprite(26, 64, layers, (px) => {
+    if (L.chain) [[6, 31], [7, 32], [8, 33], [9, 33], [10, 32], [11, 31]].forEach(([x, y], k) => px(x, y + (open && !long ? 0 : 0), k % 2 ? '#8a8794' : '#e6e8ee'));
+    if (L.sheen) for (let y = 13; y < hem - 1; y += 2) px(7, y, '#5b5868');
+    if (L.stripes) for (const x of [8, 10, 16, 18]) for (let y = 13; y < hem - 1; y += 2) px(x, y, '#6e4a86');
+    if (L.flowers) for (const [x, y] of [[18, 45], [9, 51], [19, 55], [8, 41]]) { px(x, y, '#8a8794'); px(x - 1, y, '#b9b4c0'); px(x + 1, y, '#b9b4c0'); px(x, y - 1, '#b9b4c0'); px(x, y + 1, '#b9b4c0'); }
+    if (L.hat === 'helmet') px(10, 4, '#d8f6ff');
+  });
+};
+// the atelier's chandelier: a chain, a gold bowl of arms, four candles, crystal drops; the
+// flames are a second, two frame sheet so they can flicker
+const GOLD = '#f0cc6c';
+const CANDLES = [[4.5, 15], [13, 19], [32, 19], [40.5, 15]];
+const chandelier = () => sprite(45, 34, [
+  { in: box(20, 8, 5, 3), c: lightL(GOLD, 22.5, 5) },
+  { in: ell(22.5, 14, 3.2, 4.2), c: lightL(GOLD, 22.5, 6) },
+  { in: both(ell(22.5, 17, 19, 8), (x, y) => y >= 17 && !ell(22.5, 16, 16.6, 6)(x, y)), c: lightL(GOLD, 22.5, 38), seam: true },
+  { in: ell(22.5, 25, 2, 2.6), c: lightL(GOLD, 22.5, 4), seam: true },
+  ...CANDLES.map(([x, y]) => ({ in: box(x - 2.5, y, 5, 2), c: '#c99a3e', seam: true })),
+  ...CANDLES.map(([x, y]) => ({ in: box(x - 1.5, y - 6, 3, 6), c: (cx) => (cx < x ? '#ffffff' : '#efe1c8'), seam: true })),
+], (px) => {
+  for (let y = 0; y < 8; y++) px(22, y, y % 2 ? '#8a6a2a' : GOLD);
+  for (const [x, top] of [[8, 23], [17, 25], [28, 25], [37, 23], [22, 28]]) { px(x, top, '#9fc9e6'); px(x, top + 1, '#9fc9e6'); px(x, top + 2, '#e8f6ff'); px(x, top + 3, '#bfe6ff'); }
+});
+const flames = () => tile(45, 40, (px) => {
+  for (const [x, y] of CANDLES) {
+    const cx = Math.floor(x), t = y - 6;
+    px(cx, t - 1, INK);
+    px(cx, t - 2, '#ff9a2e'); px(cx, t - 3, '#ffcf3f'); px(cx, t - 4, '#fff6c9');
+    px(cx, t - 1 + 20, INK);
+    px(cx, t - 2 + 20, '#ff9a2e'); px(cx + 1, t - 3 + 20, '#ffcf3f'); px(cx - 1, t - 2 + 20, '#ffcf3f');
+  }
+});
 
 // ------------------------------------------------------------------ hand them to the stylesheet
 const root = document.documentElement.style;
@@ -320,7 +375,9 @@ root.setProperty('--px-env', sprite(96, 37, [
 // the round floor number badge, as a pixel disc
 root.setProperty('--px-badge', sprite(19, 19, [{ in: ell(9.5, 9.5, 8.6, 8.6), c: lightL('#fbfaf6', 9.5, 17) }]));
 for (const k of ['plant', 'cage', 'clock', 'roses', 'pigeon']) root.setProperty(`--tex-${k}`, SPRITE[k]());
-DRESSES.forEach((d, i) => root.setProperty(`--tex-dress-${i}`, dressForm(d)));
+(fashion.stand || []).forEach((L) => root.setProperty(`--tex-look-${L.id}`, mannequin(L)));
+root.setProperty('--px-chandelier', chandelier());
+root.setProperty('--px-flames', flames());
 
 // ------------------------------------------------------------------ the cats, on the pixel grid
 // Boba and Aloe are the add-on's own vector drawings. Rather than redraw them, they are

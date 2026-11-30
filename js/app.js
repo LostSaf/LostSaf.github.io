@@ -11,7 +11,7 @@ import { homeHTML, projectHTML, cvHTML, panelHTML, bySlug, esc, BOBA, ALOE } fro
 import { floors, fashion, site } from './data.js';
 import { landingShow, watchFloors, stopWatching, buildAll, carAnchor, mountLift, goToThing } from './director.js';
 import { me, show, hop, say, tween, setRoller, interrupt, reduced, SCALE, ease } from './stage.js';
-import { setOutfit, outfit, compose, onOutfit } from './sprite.js';
+import { setOutfit, outfit, compose, onOutfit, wearLook } from './sprite.js';
 import { sfx, unlockSound, sound } from './sfx.js';
 import { setSky, blankSky, summonDragon } from './sky.js';
 
@@ -165,6 +165,32 @@ function mountHome(root) {
     sfx.blip();
     if (me.visible) say(['new fit!', 'very me', 'better?'][(Math.random() * 3) | 0], 1.1);
   }));
+
+  // the mannequin: step through looks from my own photos, put one on little Me, or see the photo it came from
+  const stand = root.querySelector('.stand');
+  if (stand) {
+    const L = fashion.stand, form = stand.querySelector('.stand__form'), name = stand.querySelector('.stand__name');
+    let at = 0;
+    const showLook = (step) => {
+      at = (at + step + L.length) % L.length;
+      form.style.setProperty('--look', `var(--tex-look-${L[at].id})`);
+      form.setAttribute('aria-label', `The mannequin, wearing ${L[at].name}. Click for the next look`);
+      name.textContent = L[at].name;
+      form.classList.remove('is-turn'); void form.offsetWidth; form.classList.add('is-turn');
+      sfx.blip();
+    };
+    form._next = () => showLook(1);
+    stand.querySelectorAll('[data-step]').forEach((b) => b.addEventListener('click', () => showLook(+b.dataset.step)));
+    stand.querySelector('.stand__wear').addEventListener('click', () => {
+      wearLook(L[at]);
+      sfx.ding();
+      if (me.visible) say(['fits!', 'very me', 'off the stand'][(Math.random() * 3) | 0], 1.2);
+    });
+    stand.querySelector('.stand__photo').addEventListener('click', () => {
+      openShoot('off-duty');
+      if (shoot) shoot.go(L[at].photo - 1);
+    });
+  }
 
   // the shoots open in a lightbox
   root.querySelectorAll('[data-prod]').forEach((b) => b.addEventListener('click', () => openShoot(b.dataset.prod)));
@@ -362,8 +388,7 @@ function mountEggs(root) {
   const timers = [];
   const later = (fn, ms) => timers.push(setTimeout(fn, ms));
   const restart = (el, cls) => { el.classList.remove(cls); void el.offsetWidth; el.classList.add(cls); };
-  const DRESSES = ['#ff4fa3', '#2b44e0', '#ffcf3f', '#1b1a22', '#3a9d4f', '#efe7d4', '#c8202f'];
-  let credits = 0, dress = 0;
+  let credits = 0;
   const act = {
     neon: (b) => { b.classList.toggle('is-off'); sfx.click(); },
     rack: (b) => {
@@ -392,7 +417,7 @@ function mountEggs(root) {
       }
       sfx.blip();
     },
-    dress: (b) => { dress = (dress + 1) % DRESSES.length; b.style.setProperty('--tex-dress', `var(--tex-dress-${dress})`); sfx.blip(); return 'new look'; },
+    dress: (b) => { b._next?.(); return 'new look'; },
     hammer: (b) => { restart(b, 'is-swing'); later(() => sfx.land(), 220); },
     letter: (b) => {
       const s = b.closest('.slot');

@@ -1032,23 +1032,11 @@ body.is-intro .panel { display: none; }
 .petal { position: absolute; left: 50%; bottom: 138px; width: 9px; height: 7px; background: #e0284f; border: 2px solid var(--ink); border-radius: 60% 10% 60% 10%; animation: petal 1.9s ease-in forwards; }
 @keyframes petal { to { transform: translate(var(--dx), 128px) rotate(var(--r)); opacity: 0; } }
 
-/* atelier: a chandelier, and a dress form whose dress changes when you click it */
-.chandelier { left: 76%; top: 0; width: 120px; height: 70px; margin-left: -60px; }
-.chandelier::before { content: ""; position: absolute; left: 50%; top: 0; width: 4px; height: 30px; margin-left: -2px; background: repeating-linear-gradient(#f0cc6c 0 4px, var(--ink) 4px 6px); }
-.chandelier::after { content: ""; position: absolute; left: 6px; right: 6px; top: 40px; height: 13px; background: #f0cc6c; border: 3px solid var(--ink); border-radius: 0 0 40px 40px; }
-.chandelier i { position: absolute; top: 26px; width: 9px; height: 16px; background: #fbfaf6; border: 2px solid var(--ink); }
-.chandelier i::before { content: ""; position: absolute; left: 0; top: -11px; width: 5px; height: 8px; background: #ffcf3f; border-radius: 50% 50% 40% 40%; box-shadow: 0 0 calc(3px + var(--night) * 12px) #ffcf3f; animation: flame .45s steps(2) infinite; }
+/* atelier: a pixel chandelier whose candles flicker */
+.chandelier { left: 74%; top: 0; width: 135px; height: 102px; margin-left: -67px; background: var(--px-chandelier) no-repeat; }
+.chandelier::after { content: ""; position: absolute; inset: 0 0 auto; height: 60px; background: var(--px-flames) 0 0 / 135px 120px no-repeat; animation: pxflame .6s infinite; filter: drop-shadow(0 0 calc(2px + var(--night) * 9px) #ffcf3f); }
+@keyframes pxflame { 0%, 49.9% { background-position: 0 0; } 50%, 100% { background-position: 0 -60px; } }
 @keyframes flame { 50% { transform: scaleY(.75) translateY(2px); } }
-.chandelier i:nth-child(1) { left: 14px; }
-.chandelier i:nth-child(2) { left: 55px; top: 20px; }
-.chandelier i:nth-child(3) { left: 96px; }
-.dressform { right: 44px; bottom: var(--ground); width: 84px; height: 192px; --dress: #ff4fa3; }
-.dressform__body { position: absolute; left: 50%; top: 16px; width: 54px; height: 64px; margin-left: -27px; background: #efe1c8; border: 3px solid var(--ink); border-radius: 40% 40% 30% 30% / 30% 30% 50% 50%; }
-.dressform__body::before { content: ""; position: absolute; left: 50%; top: -15px; width: 14px; height: 12px; margin-left: -7px; background: #8a5a36; border: 3px solid var(--ink); border-radius: 4px 4px 0 0; }
-.dressform__skirt { position: absolute; left: 50%; top: 56px; width: 80px; height: 70px; margin-left: -40px; background: var(--dress); border: 3px solid var(--ink); border-radius: 44% 44% 6px 6px / 26% 26% 6px 6px; box-shadow: inset -9px 0 0 rgba(0, 0, 0, .16); transition: background .3s; }
-.dressform__skirt::before { content: ""; position: absolute; left: 8px; right: 8px; top: 8px; height: 6px; background: rgba(255, 255, 255, .45); border-radius: 3px; }
-.dressform__pole { position: absolute; left: 50%; top: 126px; width: 7px; height: 52px; margin-left: -3.5px; background: #8a5a36; border: 2px solid var(--ink); }
-.dressform__pole::after { content: ""; position: absolute; left: -24px; right: -24px; bottom: -8px; height: 9px; background: #8a5a36; border: 2px solid var(--ink); border-radius: 4px; }
 
 /* workshop: a pegboard of tools; the hammer swings */
 .pegboard { right: 22px; top: 96px; width: 172px; height: 112px; background: radial-gradient(circle, rgba(27, 26, 34, .45) 0 2px, transparent 2.5px) 0 0 / 14px 14px, #c9a77a; border: 3px solid var(--ink); box-shadow: 0 5px 0 rgba(0, 0, 0, .25); }
@@ -1096,7 +1084,7 @@ body.is-intro .panel { display: none; }
 @media (max-width: 1099px) { .pegboard { display: none; } }
 @media (max-width: 860px) { .decor { display: none; } }
 @media (prefers-reduced-motion: reduce) {
-  .plant i, .neon, .tube, .rack i, .bulbline, .pigeon i, .chandelier i::before, .is-party * { animation: none !important; }
+  .plant i, .neon, .tube, .rack i, .bulbline, .pigeon i, .chandelier::after, .is-party * { animation: none !important; }
 }
 
 /* ==========================================================================
@@ -1132,8 +1120,6 @@ body.is-intro .panel { display: none; }
 .roses__vase { width: 66px; height: 150px; margin-left: -33px; bottom: 62px; background: var(--tex-roses) no-repeat; border: 0; border-radius: 0; }
 .roses__vase i { display: none; }
 .petal { bottom: 186px; }
-.dressform { background: var(--tex-dress, var(--tex-dress-0)) no-repeat; }
-.dressform > i { display: none; }
 .pigeon { width: 51px; height: 39px; bottom: calc(100% + 7px); }
 .pigeon::before, .pigeon::after, .pigeon i::before, .pigeon i::after { display: none; }
 .pigeon i { left: 0; top: 0; right: 0; bottom: 0; width: auto; height: auto; background: var(--tex-pigeon) no-repeat; border: 0; border-radius: 0; }
@@ -1257,7 +1243,6 @@ body.is-intro .panel { display: none; }
 .desk__lamp::before { left: 7px; right: auto; width: 60px; height: 30px; border: 0; border-radius: 0; background: var(--px-lamp) no-repeat; }
 
 /* the arcade: four cabinets to a row, and a high score board in the row with the old game */
-.cab { width: clamp(180px, calc((100% - 3 * clamp(20px, 3vw, 44px)) / 4 - 1px), 236px); }
 .scores {
   position: relative; z-index: 4; align-self: center; width: 340px; max-width: 100%;
   display: grid; gap: 7px; padding: 14px 18px 14px; counter-reset: rank;
@@ -1324,7 +1309,6 @@ body.is-intro .panel { display: none; }
   .cab { width: 100%; }
 }
 /* cabinets stand in a line, whatever the length of the card under them */
-[data-floor="arcade"] .room { align-items: flex-start; }
 .desk__lamp { height: 134px; z-index: 4; }
 .desk__lamp::after { height: 104px; }
 /* the atelier's numbers on a plaque, clear of the dado rail; the wardrobe's plate its own size */
@@ -1356,3 +1340,56 @@ body.is-intro .panel { display: none; }
 }
 /* the street already runs the full width of the page: no negative margins pushing it off the sides */
 .street { margin-left: 0; margin-right: 0; }
+
+/* the studio: monitors stand in a line, whatever the length of the card under them */
+[data-floor="studio"] .room { align-items: flex-start; }
+
+/* the arcade on an even grid: cabinets the same size, cards the same height, and the old
+   game, the high score board and the change machine filling the back row */
+[data-floor="arcade"] .room {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); grid-auto-flow: row dense;
+  align-items: stretch; gap: 30px 32px; container-type: inline-size;
+}
+[data-floor="arcade"] .cab { width: auto; max-width: none; grid-template-rows: auto 1fr; justify-items: stretch; }
+[data-floor="arcade"] .cab .placard { align-self: stretch; }
+.scores { grid-column: 1 / -1; justify-self: center; align-self: center; width: 100%; max-width: 400px; }
+@container (min-width: 856px) { .scores { grid-column: span 2; } }
+[data-floor="arcade"] .coins { position: relative; right: auto; bottom: auto; justify-self: center; align-self: end; z-index: 4; }
+@media (max-width: 520px) { [data-floor="arcade"] .cab { max-width: 330px; justify-self: center; width: 100%; } }
+
+/* the mannequin: looks from my own photos, one at a time, and the button that puts one on little Me */
+.stand { display: grid; justify-items: center; gap: 8px; }
+.stand > b { justify-self: start; font: 400 20px/1 var(--f-sign); color: var(--accent); }
+.stand__form { width: 78px; height: 192px; padding: 0; border: 0; cursor: pointer; background: var(--look) no-repeat; filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .3)); }
+.stand__form.is-turn { animation: standturn .3s steps(3); }
+@keyframes standturn { 0% { transform: scaleX(1); } 50% { transform: scaleX(.2); } 100% { transform: scaleX(1); } }
+.stand__plate {
+  display: flex; align-items: center; gap: 6px; padding: 4px; background: #3d0f1a; color: #f8efe6; font: 400 18px/1 var(--f-sign);
+  border: 3px solid transparent; border-image: var(--px-frame-sm) 6 / 6px / 0 stretch; background-clip: padding-box;
+}
+.stand__name { min-width: 7.6em; text-align: center; padding-top: 2px; }
+.stand__step, .stand__wear, .stand__photo {
+  cursor: pointer; color: var(--ink); font: 400 18px/1 var(--f-sign);
+  border: 3px solid transparent; border-image: var(--px-frame-sm) 6 / 6px / 0 stretch; background-clip: padding-box;
+}
+.stand__step { width: 28px; height: 28px; padding: 2px 0 0; background: #f0cc6c; }
+.stand__acts { display: flex; gap: 6px; }
+.stand__wear { padding: 6px 10px 4px; background: var(--sun); filter: drop-shadow(0 3px 0 var(--ink)); }
+.stand__photo { padding: 6px 10px 4px; background: #f8efe6; filter: drop-shadow(0 3px 0 var(--ink)); }
+.stand__step:hover, .stand__photo:hover { background: #fff3b0; }
+.stand__wear:hover { background: #fff3b0; }
+.stand__wear:active, .stand__photo:active { transform: translateY(2px); filter: drop-shadow(0 1px 0 var(--ink)); }
+@media (prefers-reduced-motion: reduce) { .stand__form.is-turn { animation: none; } }
+
+/* the numbers head the call sheet, so the fitting room and the mannequin share the row */
+.callsheet .atelier__stats {
+  display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 4px 16px; margin: -2px 0 12px; padding: 0 0 10px;
+  background: none; border: 0; border-bottom: 3px dotted rgba(27, 26, 34, .35); filter: none; color: var(--ink-2); font: 400 15px/1.05 var(--f-sign);
+}
+.callsheet .atelier__stats span { max-width: 7.5em; }
+.callsheet .atelier__stats b { display: block; margin-bottom: 2px; font: 400 30px/1 var(--f-sign); color: #8a2238; }
+.callsheet > b { margin-bottom: 6px; }
+/* the shoots fill the wall: four frames across, the photos as big as the room allows */
+.gallery { flex: 1 1 100%; display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 30px 28px; }
+.frame { width: auto; }
+@media (min-width: 861px) { .gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); } }

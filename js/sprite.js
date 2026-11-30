@@ -28,16 +28,26 @@ export const looks = {
     varsity: { label: 'Varsity', c: '#24202c', C: '#141118', L: '#ff5b2e', sleeve: '#efe7d4' },
     knit: { label: 'Cream knit', c: '#efe7d4', C: '#cfc4aa', L: '#ffffff', sleeve: '#efe7d4' },
   },
-  hats: { none: { label: 'No hat' }, cap: { label: 'Cap', q: '#ff5b2e', Q: '#c43c16' }, beanie: { label: 'Beanie', q: '#8e5bd6', Q: '#6a3fb0' } },
+  hats: { none: { label: 'No hat' }, cap: { label: 'Cap', q: '#ff5b2e', Q: '#c43c16' }, beanie: { label: 'Beanie', q: '#8e5bd6', Q: '#6a3fb0' },
+    capblack: { label: 'Black cap', q: '#24202c', Q: '#111014' }, helmet: { label: 'Visor', q: '#1d1b24', Q: '#3a3644', v: '#7fe0ff' } },
+  pants: { jeans: { label: 'Jeans' } },
   eyes: { none: { label: 'No glasses' }, shades: { label: 'Shades' } },
   shoes: { cream: { label: 'Cream', o: '#fbfaf6', O: '#cfc9bb' }, black: { label: 'Black', o: '#2b2833', O: '#111014' }, tomato: { label: 'Tomato', o: '#ff5b2e', O: '#b83a14' } },
 };
 
-export const outfit = { top: 'blue', hat: 'none', eyes: 'none', shoes: 'cream' };
+export const outfit = { top: 'blue', hat: 'none', eyes: 'none', shoes: 'cream', pants: 'jeans' };
 const listeners = new Set();
 export function onOutfit(fn) { listeners.add(fn); return () => listeners.delete(fn); }
 export function setOutfit(part, key) {
   outfit[part] = key;
+  rebuildPalette();
+  listeners.forEach((fn) => fn(outfit));
+}
+// a whole look off the mannequin: top, inner layer, trousers, shoes, hat and glasses
+export function wearLook(L) {
+  looks.tops[L.id] = { label: L.name, c: L.c, C: L.C, L: L.L, sleeve: L.sleeves || L.c, i: L.tie || L.i };
+  looks.pants[L.id] = { label: L.name, p: L.p, P: L.P };
+  Object.assign(outfit, { top: L.id, pants: L.id, shoes: 'black', hat: L.hat === 'helmet' ? 'helmet' : L.hat === 'cap' ? 'capblack' : 'none', eyes: L.eyes || 'none' });
   rebuildPalette();
   listeners.forEach((fn) => fn(outfit));
 }
@@ -47,14 +57,15 @@ function rebuildPalette() {
   const top = looks.tops[outfit.top];
   const shoe = looks.shoes[outfit.shoes];
   const hat = looks.hats[outfit.hat];
+  const legs = looks.pants[outfit.pants] || {};
   const src = {
     ...base,
     s: defaultLook.skin, S: defaultLook.skinShade,
     h: defaultLook.hair, H: defaultLook.hairLight,
-    p: defaultLook.pants, P: '#1f1d26',
-    c: top.c, C: top.C, L: top.L, r: top.sleeve,
+    p: legs.p || defaultLook.pants, P: legs.P || '#1f1d26',
+    c: top.c, C: top.C, L: top.L, r: top.sleeve, i: top.i || '#fbfaf6',
     o: shoe.o, O: shoe.O,
-    q: hat.q || '#000', Q: hat.Q || '#000',
+    q: hat.q || '#000', Q: hat.Q || '#000', v: hat.v || '#000',
   };
   if (outfit.top === 'blue') { src.c = defaultLook.hoodie; src.C = defaultLook.hoodieShade; src.L = defaultLook.hoodieLight; src.r = defaultLook.hoodie; }
   if (outfit.shoes === 'cream') { src.o = defaultLook.shoe; src.O = defaultLook.sole; }
@@ -81,8 +92,8 @@ const HEAD = map([
 const BODY = map([
   '.kccccck.',
   'kccccccck',
-  'kcCccwcck',
-  'kcCccwcck',
+  'kcCccicck',
+  'kcCccicck',
   'kcCLLLLck',
   '.kkkkkkk.',
 ]);
@@ -131,6 +142,17 @@ const HATS = {
     'kqqqqqqqqqqk.',
     'kkkkkkkkqqqqk',
   ]) },
+  helmet: { dx: 0, dy: -1, rows: map([
+    '..kkkkkkk..',
+    '.kqqqqqqqqk',
+    'kqqQQqqqqqk',
+    'kqQqqqqqqqk',
+    'kqqqqqqqqqk',
+    'kqqqqqqqqqk',
+    'kqqqkkkkkkk',
+    'kqqqkvvvvvk',
+    '.kqqkkkkkkk',
+  ]) },
   beanie: { dx: 0, dy: -2, rows: map([
     '....kk.....',
     '...kqqk....',
@@ -141,6 +163,7 @@ const HATS = {
     'kQQQQQQQQQk',
   ]) },
 };
+HATS.capblack = HATS.cap;
 const SHADES = [[5, 6, 'k'], [6, 6, 'k'], [7, 6, 'd'], [8, 6, 'd'], [9, 6, 'D'], [7, 7, 'd'], [8, 7, 'd'], [9, 7, 'd']];
 
 // ---------------------------------------------------------------- buffer

@@ -117,7 +117,9 @@ const ROOMS = {
         <span class="cab__face"><span class="cab__screen"><b>Out of order</b></span><span class="cab__deck"><i class="stick"></i><i class="btn"></i></span><span class="cab__base"><i></i></span></span></span>
       <span class="placard"><b>Earlier: ${esc(e.title)}</b><span>${esc(e.text)}</span></span>
     </div>`).join('') + `
-    <div class="scores" ${W} aria-hidden="true"><b>HIGH SCORES</b><span><i>CANDIEZ</i><em>10M+ PLAYS</em></span><span><i>TIDES</i><em>23 CAVES</em></span><span><i>TIDES</i><em>8 BOSSES</em></span><span><i>TIDES</i><em>5 SEAS</em></span><span><i>CREATURES</i><em>4 PLAYER CO-OP</em></span></div>`,
+    <div class="scores" ${W} aria-hidden="true"><b>HIGH SCORES</b><span><i>CANDIEZ</i><em>10M+ PLAYS</em></span><span><i>TIDES</i><em>23 CAVES</em></span><span><i>TIDES</i><em>8 BOSSES</em></span><span><i>TIDES</i><em>5 SEAS</em></span><span><i>CREATURES</i><em>4 PLAYER CO-OP</em></span></div>
+    <button class="egg coins" type="button" data-egg="coins" ${W} aria-label="A change machine. Click for a credit">
+      <span class="coins__top">CHANGE</span><span class="coins__slot"></span><span class="coins__count">CREDIT 00</span><i class="coins__coin"></i></button>`,
 
   study: () => `
     <div class="cork" ${W}>
@@ -151,8 +153,8 @@ const ROOMS = {
     </div>
     ${closet()}
     <div class="rail" ${W}>
-      <div class="atelier__stats">${fashion.stats.map(([n, t]) => `<span><b>${esc(n)}</b>${esc(t)}</span>`).join('')}</div>
-      <div class="callsheet"><b>Also on the call sheet</b><ul>${fashion.more.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>
+      <div class="callsheet"><div class="atelier__stats">${fashion.stats.map(([n, t]) => `<span><b>${esc(n)}</b>${esc(t)}</span>`).join('')}</div>
+        <b>Also on the call sheet</b><ul>${fashion.more.map((m) => `<li>${esc(m)}</li>`).join('')}</ul>
         <p style="margin:8px 0 0">Credits with ${fashion.credits.map(esc).join(', ')}.</p></div>
       <div class="fitting"><b>Fitting room</b>
       <div class="mirror" title="Fitting room"><canvas data-mirror width="36" height="36" aria-label="Little Me, wearing the outfit you pick"></canvas></div>
@@ -161,6 +163,11 @@ const ROOMS = {
           ['hat', 'cap', '#ff5b2e'], ['hat', 'beanie', '#8e5bd6'], ['hat', 'none', '#fdfdf9'], ['eyes', 'shades', '#1d1922'], ['eyes', 'none', '#cfd8de']]
           .map(([part, key, c]) => `<button class="swatch" type="button" data-part="${part}" data-key="${key}" aria-pressed="false" style="--c:${c}" aria-label="${part} ${key}" title="${part}: ${key}"></button>`).join('')}
       </div></div>
+      ${fashion.stand?.length ? `<div class="stand"><b>On the stand</b>
+        <button class="egg stand__form" type="button" data-egg="dress" style="--look:var(--tex-look-${fashion.stand[0].id})" aria-label="The mannequin, wearing ${esc(fashion.stand[0].name)}. Click for the next look"></button>
+        <span class="stand__plate"><button class="stand__step" type="button" data-step="-1" aria-label="Previous look">&lt;</button><span class="stand__name" aria-live="polite">${esc(fashion.stand[0].name)}</span><button class="stand__step" type="button" data-step="1" aria-label="Next look">&gt;</button></span>
+        <span class="stand__acts"><button class="stand__wear" type="button">Put it on me</button><button class="stand__photo" type="button">The photo</button></span>
+      </div>` : ''}
     </div>`,
 
   workshop: () => `
@@ -190,17 +197,14 @@ const DECOR = {
   lab: () => `<span class="tube" aria-hidden="true"></span>
     <button class="egg rack prop" type="button" data-egg="rack" aria-label="A server rack. Click to reboot it">
       <span class="rack__screen">OK</span>${'<i></i>'.repeat(12)}</button>`,
-  arcade: () => `<span class="bulbline" aria-hidden="true"></span>
-    <button class="egg coins prop" type="button" data-egg="coins" aria-label="A change machine. Click for a credit">
-      <span class="coins__top">CHANGE</span><span class="coins__slot"></span><span class="coins__count">CREDIT 00</span><i class="coins__coin"></i></button>`,
+  arcade: () => `<span class="bulbline" aria-hidden="true"></span>`,
   study: () => `<span class="clock prop" aria-hidden="true"><i class="clock__h"></i><i class="clock__m"></i></span>
     <span class="books prop">
       <i style="--c:#b8462f;--h:46px"></i><i style="--c:#2b44e0;--h:40px"></i><i style="--c:#ffcf3f;--h:50px"></i><i style="--c:#3a9d4f;--h:36px"></i>
       <button class="egg book" type="button" data-egg="book" aria-label="A book that sticks out a little" style="--c:#8e5bd6;--h:48px"></button>
       <i style="--c:#ff4fa3;--h:42px"></i><span class="books__cat" aria-hidden="true"></span></span>`,
   gifts: () => `<span class="roses prop"><button class="egg roses__vase" type="button" data-egg="roses" aria-label="A vase of roses"><i></i><i></i><i></i></button><span class="roses__table" aria-hidden="true"></span></span>`,
-  atelier: () => `<span class="chandelier" aria-hidden="true"><i></i><i></i><i></i></span>
-    <button class="egg dressform prop" type="button" data-egg="dress" aria-label="A dress form. Click to change the dress"><i class="dressform__body"></i><i class="dressform__skirt"></i><i class="dressform__pole"></i></button>`,
+  atelier: () => `<span class="chandelier" aria-hidden="true"></span>`,
   workshop: () => `${pendant(0.92, 'pendant--cage')}
     <span class="pegboard prop"><button class="egg hammer" type="button" data-egg="hammer" aria-label="A hammer on the pegboard"></button><i class="wrench" aria-hidden="true"></i><i class="saw" aria-hidden="true"></i></span>`,
   mailroom: () => `${pendant(0.56)}

@@ -585,6 +585,20 @@ export const fashion = {
   // my own outfits, styled on me. Photos go in media/fashion/outfits (and a small copy in
   // media/fashion/thumbs/outfits); the wardrobe only appears once there is a look in it.
   // { photo: 'outfits/look-1.jpg', caption: 'What it is, in a line' }
+  // the mannequin in the atelier wears looks drawn from my own outfit photos (photo is the
+  // look it is based on); little Me can wear any of them too
+  stand: [
+    { id: 'visor', name: 'Visor', photo: 3, top: 'tank', c: '#1d1b24', C: '#111014', L: '#3a3644', i: '#c9ccd6', sleeves: '#1d1b24', p: '#22202a', P: '#121117', shoe: '#1b1a22', hat: 'helmet', chain: true },
+    { id: 'leather', name: 'Leather night', photo: 5, top: 'long', c: '#1e1c24', C: '#0f0e13', L: '#5b5868', i: '#2b2833', p: '#ebe6dc', P: '#c8c1b3', shoe: '#1b1a22', eyes: 'shades', chain: true, sheen: true, flowers: true },
+    { id: 'redchair', name: 'Red chair', photo: 11, top: 'crop', c: '#f4f1ea', C: '#d6d0c4', L: '#e6e1d6', i: '#24202c', p: '#8f939c', P: '#6b6f78', shoe: '#1b1a22', chain: true },
+    { id: 'knit', name: 'Orange knit', photo: 15, top: 'jacket', c: '#e8742a', C: '#b8541a', L: '#ffa060', i: '#c8202f', p: '#3c7f8c', P: '#2a5d68', shoe: '#1b1a22', chain: true },
+    { id: 'graffiti', name: 'Graffiti coat', photo: 18, top: 'long', c: '#1d1b22', C: '#0f0e13', L: '#34303e', i: '#f4f1ea', tie: '#1b1a22', p: '#5a2a4a', P: '#3d1a32', shoe: '#1b1a22', eyes: 'shades' },
+    { id: 'suede', name: 'Brown suede', photo: 22, top: 'jacket', c: '#6b4430', C: '#4e3020', L: '#8a5a3c', i: '#efe1c8', tie: '#3b2a20', p: '#5a3a28', P: '#3f281b', shoe: '#1b1a22', chain: true },
+    { id: 'yellow', name: 'Yellow jacket', photo: 26, top: 'jacket', c: '#f2c21b', C: '#c99a0e', L: '#ffe27a', i: '#efe1c8', tie: '#1b1a22', p: '#22202a', P: '#121117', shoe: '#1b1a22', eyes: 'shades' },
+    { id: 'denim', name: 'Denim', photo: 27, top: 'jacket', c: '#3c5a8a', C: '#2a4068', L: '#6f8fbf', i: '#1d1b24', p: '#2a3550', P: '#1b2338', shoe: '#1b1a22', chain: true },
+    { id: 'blazer', name: 'White blazer', photo: 29, top: 'jacket', c: '#f4f1ea', C: '#d6d0c4', L: '#ffffff', i: '#f4f1ea', tie: '#1b1a22', p: '#1d1b22', P: '#0f0e13', shoe: '#1b1a22', hat: 'cap', eyes: 'shades' },
+    { id: 'captain', name: 'Purple coat', photo: 32, top: 'long', c: '#4a2a5e', C: '#321a42', L: '#6e4a86', i: '#1d1b24', p: '#1d1b22', P: '#0f0e13', shoe: '#1b1a22', hat: 'cap', eyes: 'shades', stripes: true },
+  ],
   outfits: {
     title: 'Off duty',
     note: 'What I actually wear, and how I post it: styled by me, on me, edits and all.',
