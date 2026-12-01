@@ -1515,3 +1515,5 @@ html.is-gothic .floor[data-floor="atelier"] { --gt: var(--gt-atelier); --gf: var
 html.is-gothic .floor[data-floor="workshop"] { --gt: var(--gt-workshop); --gf: var(--gf-workshop); --gb: var(--gb-workshop); --tex-floor: var(--gg-workshop); --wall: #4a4652; --text: #f4efe4; --accent: #ff7a1a; }
 html.is-gothic .floor[data-floor="mailroom"] { --gt: var(--gt-mailroom); --gf: var(--gf-mailroom); --gb: var(--gb-mailroom); --tex-floor: var(--gg-mailroom); --wall: #1e2f7a; --text: #f4efe4; --accent: #ffcf3f; }
 .tag { color: var(--ink); }
+/* ten shoots: five across on a wide screen, two even rows */
+@media (min-width: 1180px) { .gallery { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 26px 22px; } }

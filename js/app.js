@@ -193,7 +193,8 @@ function mountHome(root) {
     });
     stand.querySelector('.stand__photo').addEventListener('click', () => {
       openShoot('off-duty');
-      if (shoot) shoot.go(L[at].photo - 1);
+      const i = fashion.outfits.looks.findIndex((l) => l.photo === `outfits/look-${String(L[at].photo).padStart(2, '0')}.jpg`);
+      if (shoot && i >= 0) shoot.go(i);
     });
   }
 

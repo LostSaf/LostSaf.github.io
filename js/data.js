@@ -12,7 +12,7 @@ export const site = {
   pitch:
     'I build the world, then I dress it. On the code side: a shop that writes your name in real stars, ' +
     'Roblox games full of sea monsters and a seafood kitchen, and study tools where two cats explain your flashcards. ' +
-    "On the clothes side: thirteen productions as stylist and creative director, from MUSE's cultural editions to the VCFS runway.",
+    "On the clothes side: fourteen productions as stylist and creative director, from MUSE's cultural editions to the VCFS runway.",
   where: 'Toronto / Kingston',
   now: 'Right now: building Tides of Qingdao on Roblox. Spear fish by day, cook the catch by night.',
   email: 'safowan123@gmail.com',
@@ -622,6 +622,9 @@ export const fashion = {
     { slug: 'in-exile', title: 'In Exile', org: 'Project Red, photoshoot', roles: ['Creative Director', 'Stylist'],
       desc: 'The Hermit. A directed photoshoot on belonging on your own terms: not fitting in, yet wholly at home in your own style. Concept and full wardrobe by me.',
       photos: shots('in-exile', 10) },
+    { slug: 'in-exile-runway', title: 'In Exile Runway', org: 'Project Red, runway', roles: ['Stylist'],
+      desc: 'In Exile, taken to the runway. Every look on stage styled by me: backstage, the walk, and the rack before the show.',
+      photos: shots('in-exile-runway', 10) },
     { slug: 'iran', title: 'Iran', org: 'MUSE Magazine, Cultural Edition', roles: ['Stylist', 'Creative Assistant'],
       desc: 'Wardrobe and visual direction grounded in Persian heritage, weaving traditional symbols, textiles and craft objects into the editorial.',
       photos: shots('iran', 8) },
@@ -634,9 +637,12 @@ export const fashion = {
     { slug: 'spooky', title: 'Spooky', org: 'QFSF', roles: ['Stylist', 'Creative Assistant', 'Model Co-Head'],
       desc: 'A witchy, autumnal editorial built on candlelight, masks and forest edge melancholy. Styled the looks and co-led the modelling team.',
       photos: shots('spooky', 7) },
+    { slug: 'vampire-rave', title: 'Vampire Rave', org: 'Personal', roles: ['Stylist', 'Model'],
+      desc: 'A night of fangs, candlelight and blood red light: leather, pinstripes and chains at a vampire rave.',
+      photos: shots('vampire-rave', 7) },
   ],
-  more: ['Garden Club, MUSE Magazine', 'In Exile runway, Project Red', 'Second Skin, QFIN', 'A New Dawn, VCFS', 'Rearview, VCFS'],
-  stats: [['13', 'productions'], ['5', 'organisations'], ['100%', 'wardrobe sourced by me']],
+  more: ['Garden Club, MUSE Magazine', 'Second Skin, QFIN', 'A New Dawn, VCFS', 'Rearview, VCFS'],
+  stats: [['14', 'productions'], ['5', 'organisations'], ['100%', 'wardrobe sourced by me']],
   // my own outfits, styled on me. Photos go in media/fashion/outfits (and a small copy in
   // media/fashion/thumbs/outfits); the wardrobe only appears once there is a look in it.
   // { photo: 'outfits/look-1.jpg', caption: 'What it is, in a line' }
@@ -657,7 +663,8 @@ export const fashion = {
   outfits: {
     title: 'Off duty',
     note: 'What I actually wear, and how I post it: styled by me, on me, edits and all.',
-    looks: Array.from({ length: 34 }, (_, i) => ({ photo: `outfits/look-${String(i + 1).padStart(2, '0')}.jpg` })),
+    // newest first; look 20 is no longer shown
+    looks: [35, 36, ...Array.from({ length: 34 }, (_, i) => i + 1).filter((n) => n !== 20)].map((n) => ({ photo: `outfits/look-${String(n).padStart(2, '0')}.jpg` })),
   },
 };
 
