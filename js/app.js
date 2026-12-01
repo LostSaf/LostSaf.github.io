@@ -756,10 +756,15 @@ document.addEventListener('keydown', unlockSound, { once: true });
 
   if (seen) {
     document.body.classList.remove('is-intro');
-    built = true;
-    buildAll(view);
     me.ink = 1;
     hit.classList.add('is-live');
+    if (route.name === 'home' && !params.has('skip')) {
+      await landingShow(null, { quick: true });
+      built = true;
+      return;
+    }
+    built = true;
+    buildAll(view);
     arrive(route);
     return;
   }

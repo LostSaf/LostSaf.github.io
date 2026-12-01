@@ -1517,3 +1517,11 @@ html.is-gothic .floor[data-floor="mailroom"] { --gt: var(--gt-mailroom); --gf: v
 .tag { color: var(--ink); }
 /* ten shoots: five across on a wide screen, two even rows */
 @media (min-width: 1180px) { .gallery { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 26px 22px; } }
+
+/* a floor before little Me paints it: a bare shell of dark concrete over the walls and the
+   floor, until one shot of the big gun dissolves it (js/director.js, js/print.js) */
+.floor__bare {
+  display: none; position: absolute; top: 0; bottom: 0; left: 0; right: var(--shaft); z-index: 1; pointer-events: none;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .05) 0 3px, transparent 3px 48px), repeating-linear-gradient(rgba(255, 255, 255, .05) 0 3px, transparent 3px 48px), var(--slab);
+}
+.floor.is-bare .floor__bare { display: block; }

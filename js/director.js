@@ -5,7 +5,7 @@
 
 import { me, show, hop, walk, say, fire, assemble, scatterDust, vacuum, clearEffects, loadGun, blast, holster, muzzle, wait, reduced, SCALE, home } from './stage.js';
 import { paintSky, paintSkyNow } from './sky.js';
-import { buildIn, buildNow, namePoints } from './print.js';
+import { buildIn, buildNow, namePoints, dissolve } from './print.js';
 import { floors as floorData } from './data.js';
 import { sfx } from './sfx.js';
 
@@ -143,13 +143,21 @@ const groundAt = (floor, x) => ({
   },
 });
 
+// a floor's bare shell goes once its room is painted
+export function unbare(floor) {
+  floor.classList.remove('is-bare');
+  const b = floor.querySelector('.floor__bare');
+  if (b) b.style.webkitMaskImage = b.style.maskImage = '';
+}
+
 export function buildAll(root) {
   root.querySelectorAll('[data-s="wait"], [data-s="building"]').forEach(buildNow);
+  root.querySelectorAll('.floor.is-bare').forEach(unbare);
   const n = root.querySelector('#name');
   n && n.classList.remove('is-dark');
 }
 
-export async function landingShow(intro) {
+export async function landingShow(intro, { quick = false } = {}) {
   showing = true;
   skipped = false;
   skipBtn.hidden = false;
@@ -219,11 +227,37 @@ export async function landingShow(intro) {
     me.aimTarget = null;
     if (skipped) return;
 
-    // then the building goes up under the roof, a storey at a time
-    await raiseTower();
+    // then the big gun again, down at the building under the roof
+    await paintTower();
     if (skipped) return;
     await hop(carAnchor(), { height: 90 });
     say('scroll down v', 2.4);
+  };
+
+  // coming back to the page: no black screen, but he still paints the building in, quickly
+  const quickSteps = async () => {
+    show({ x: -40, y: innerHeight + 60 });
+    await hop({ home: true }, { dur: 0.6, height: 110 });
+    if (skipped) return;
+    me.ink = 1;
+    say('again!', 1);
+    const sign = $('.sign');
+    const parts = [sign, $('.notice'), $('.tank')].filter(Boolean);
+    me.aimTarget = () => { const r = sign.getBoundingClientRect(); return { x: r.left + r.width / 2, y: Math.max(40, r.top + r.height / 2) }; };
+    await loadGun(0.6);
+    if (skipped) return;
+    const from = muzzle();
+    await Promise.all([
+      blast(() => $('.roof').getBoundingClientRect(), 0.5),
+      ...parts.map((el) => { const r = el.getBoundingClientRect(); return buildIn(el, { dur: 0.55, delay: 0.05 + Math.hypot(r.left + r.width / 2 - from.x, r.top + r.height / 2 - from.y) / 2600 }); }),
+    ]);
+    name.classList.remove('is-dark');
+    holster();
+    me.aimTarget = null;
+    if (skipped) return;
+    await paintTower();
+    if (skipped) return;
+    await hop(carAnchor(), { height: 90 });
   };
 
   if (reduced) {
@@ -232,24 +266,38 @@ export async function landingShow(intro) {
     show(carAnchor());
     me.anchor = carAnchor();
   } else {
-    await steps();
+    await (quick ? quickSteps() : steps());
   }
   showing = false;
   skipBtn.hidden = true;
   watchFloors(document.getElementById('view'));
 }
 
-function raiseTower() {
+// The building under the roof goes on in one shot of the big gun: the frame of the tower
+// spreads out from the muzzle, the parapet and the bits on the roof print in, and every
+// floor is left as a bare shell for him to paint when you get to it.
+async function paintTower() {
   const tower = $('.tower');
-  const rest = [$('.street'), $('.cornerstone'), $('.parapet'), $('.roof__posts'), $('.ac'), $('.crown')].filter(Boolean);
+  const roofBits = [$('.parapet'), $('.roof__posts'), $('.ac'), $('.crown')].filter(Boolean);
+  const below = [$('.street'), $('.cornerstone')].filter(Boolean);
+  if (reduced) { [tower, ...roofBits, ...below].forEach(buildNow); return; }
+  me.aimTarget = () => { const r = tower.getBoundingClientRect(); return { x: r.left + r.width * 0.45, y: Math.min(innerHeight - 30, Math.max(40, r.top + 120)) }; };
+  say('now the building', 1.2);
+  await loadGun(0.7);
+  const m = muzzle(), tr = tower.getBoundingClientRect();
+  const ox = m.x - tr.left, oy = m.y - tr.top, vb = Math.max(0, innerHeight - tr.top), vt = Math.max(0, -tr.top);
+  const reach = Math.hypot(Math.max(ox, tr.width - ox), Math.max(Math.abs(oy - vt), Math.abs(vb - oy))) + 40;
   tower.dataset.s = 'done';
-  rest.forEach((el) => { el.dataset.s = 'done'; });
-  if (reduced) return Promise.resolve();
-  sfx.ding();
-  const a = tower.animate([{ clipPath: 'inset(-40px -40px 100% -40px)' }, { clipPath: 'inset(-40px -40px 0 -40px)' }], { duration: 1600, easing: 'steps(16, end)' });
-  let k = 0;
-  const t = setInterval(() => { sfx.build(); if (++k > 14) clearInterval(t); }, 100);
-  return a.finished.catch(() => {}).then(() => clearInterval(t));
+  below.forEach(buildNow);
+  sfx.boom();
+  const vis = () => { const r = tower.getBoundingClientRect(), t = Math.max(0, r.top); return { left: r.left, top: t, width: r.width, height: Math.max(40, Math.min(innerHeight, r.bottom) - t) }; };
+  await Promise.all([
+    blast(vis, 0.6),
+    tower.animate([{ clipPath: `circle(0px at ${ox}px ${oy}px)` }, { clipPath: `circle(${reach}px at ${ox}px ${oy}px)` }], { duration: 1100, easing: 'steps(12, end)' }).finished.catch(() => {}),
+    ...roofBits.map((el, i) => buildIn(el, { dur: 0.6, delay: 0.05 * i })),
+  ]);
+  holster();
+  me.aimTarget = null;
 }
 
 function skipShow() {
@@ -294,7 +342,7 @@ async function runQueue() {
   while (queue.length) {
     const floor = queue.shift();
     if (!floor.isConnected) continue;
-    if (reduced || !visible(floor)) { floor.querySelectorAll('[data-s="wait"]').forEach(buildNow); continue; }
+    if (reduced || !visible(floor)) { floor.querySelectorAll('[data-s="wait"]').forEach(buildNow); unbare(floor); continue; }
     await holding(() => buildFloor(floor));
   }
   running = false;
@@ -302,7 +350,8 @@ async function runQueue() {
 
 async function buildFloor(floor) {
   const items = [...floor.querySelectorAll('[data-s="wait"]')];
-  const finish = () => items.forEach(buildNow);
+  const bare = floor.classList.contains('is-bare');
+  const finish = () => { items.forEach(buildNow); unbare(floor); };
   // ride the lift to this floor and step out of the doors
   if (!(await alight(floor)) || !visible(floor)) { finish(); return board(); }
   // then the whole room in one go: out comes the big gun, it charges, one blast
@@ -327,8 +376,8 @@ async function buildFloor(floor) {
     flying = true;
   }
   me.aimTarget = () => { const r = room(); return { x: r.left + r.width * 0.45, y: r.top + r.height * 0.55 }; };
-  // a small room is a quick spray from the printer; a big one gets the big gun
-  const big = items.length >= 5;
+  // a small room is a quick spray from the printer; a big one, or a bare shell, gets the big gun
+  const big = items.length >= 5 || bare;
   if (big) {
     if (Math.random() < 0.6) say(['stand back', 'big one', 'all at once', 'hold on'][(Math.random() * 4) | 0], 1.1);
     await loadGun(0.8);
@@ -338,8 +387,10 @@ async function buildFloor(floor) {
   else {
     // everything builds outward from where he stands, as the shot reaches it
     const from = { x: me.x, y: me.y - 10 * SCALE };
+    const shell = () => { const r = floor.getBoundingClientRect(), t = Math.max(0, r.top); return { left: r.left, top: t, width: r.width, height: Math.max(40, Math.min(innerHeight, r.bottom) - t) }; };
     await Promise.all([
-      big ? blast(room, 0.5) : fire(room, 0.6),
+      big ? blast(bare ? shell : room, 0.5) : fire(room, 0.6),
+      bare ? dissolve(floor.querySelector('.floor__bare'), { dur: 0.6, from }).then(() => unbare(floor)) : null,
       ...items.map((el) => {
         const r = el.getBoundingClientRect();
         const d = Math.hypot(r.left + r.width / 2 - from.x, r.top + r.height / 2 - from.y);

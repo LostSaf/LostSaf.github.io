@@ -214,11 +214,12 @@ const DECOR = {
 
 function floorHTML(f) {
   return `
-  <section class="floor" id="${f.id}" data-floor="${f.id}" aria-labelledby="h-${f.id}">
+  <section class="floor is-bare" id="${f.id}" data-floor="${f.id}" aria-labelledby="h-${f.id}">
     <div class="floor__head" ${W}><span class="floor__no" aria-hidden="true">${esc(f.no)}</span><h2 class="floor__name" id="h-${f.id}">${esc(f.name)}</h2><p class="floor__blurb">${esc(f.blurb)}</p></div>
     <div class="room room--${f.id}">${ROOMS[f.id](f)}</div>
-    ${DECOR[f.id] ? `<div class="decor decor--${f.id}">${DECOR[f.id]()}</div>` : ''}
+    ${DECOR[f.id] ? `<div class="decor decor--${f.id}" ${W}>${DECOR[f.id]()}</div>` : ''}
     <div class="floor__ground" aria-hidden="true"></div>
+    <i class="floor__bare" aria-hidden="true"></i>
     <div class="floor__door" aria-hidden="true"></div>
   </section>`;
 }

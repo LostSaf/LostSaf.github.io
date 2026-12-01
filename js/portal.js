@@ -126,6 +126,7 @@ export function mountPortal(root) {
     const spotTop = parseFloat(el.style.top) + 36;
     tower.dataset.s = 'wait';
     tower.querySelectorAll('[data-s]').forEach((n) => { n.dataset.s = 'wait'; });
+    tower.querySelectorAll('.floor').forEach((f) => f.classList.add('is-bare'));
     suck.cancel();
     page.style.transformOrigin = '';
     scrollBy(0, tower.getBoundingClientRect().top + spotTop - cy);

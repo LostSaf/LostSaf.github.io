@@ -4,6 +4,9 @@
 // drawn into a canvas a few cells at a time, in a random order that leans from
 // the bottom up, and set as the block's CSS mask at each step.
 //
+// dissolve: the reverse, for the bare shell of a floor as the big gun paints it: the
+// cells go nearest the gun first, so the paint spreads out from the shot.
+//
 // namePoints: where the ink has to land to spell the name, found by drawing the
 // same text into a canvas at the same place and reading back its pixels.
 
@@ -44,6 +47,43 @@ export function buildIn(el, { dur = 0.7, delay = 0, cell = 0 } = {}) {
           el.style.webkitMaskImage = el.style.maskImage = '';
           res();
         }
+      };
+      tick();
+    }, delay * 1000);
+  });
+}
+
+export function dissolve(el, { dur = 0.6, delay = 0, from = null } = {}) {
+  if (!el || reduced) return Promise.resolve();
+  return new Promise((res) => {
+    setTimeout(() => {
+      const r = el.getBoundingClientRect();
+      const w = Math.max(1, Math.ceil(r.width)), h = Math.max(1, Math.ceil(r.height));
+      const c = Math.max(10, Math.round(Math.sqrt(w * h) / 26));
+      const cols = Math.ceil(w / c), rows = Math.ceil(h / c);
+      const fx = from ? from.x - r.left : w / 2, fy = from ? from.y - r.top : 0;
+      const far = Math.hypot(Math.max(fx, w - fx), Math.max(fy, h - fy)) || 1;
+      const order = [];
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) order.push([x, y, Math.hypot(x * c + c / 2 - fx, y * c + c / 2 - fy) / far + Math.random() * 0.3]);
+      order.sort((a, b) => a[2] - b[2]);
+      const cv = document.createElement('canvas');
+      cv.width = w; cv.height = h;
+      const g = cv.getContext('2d');
+      g.fillStyle = '#000';
+      g.fillRect(0, 0, w, h);
+      const steps = 12;
+      let k = 0;
+      const tick = () => {
+        const upto = Math.ceil(order.length * (k + 1) / steps);
+        for (let i = Math.ceil(order.length * k / steps); i < upto; i++) g.clearRect(order[i][0] * c, order[i][1] * c, c, c);
+        const url = `url(${cv.toDataURL()})`;
+        el.style.webkitMaskImage = url; el.style.maskImage = url;
+        el.style.webkitMaskSize = '100% 100%'; el.style.maskSize = '100% 100%';
+        el.style.webkitMaskRepeat = 'no-repeat'; el.style.maskRepeat = 'no-repeat';
+        if (k % 3 === 0) sfx.build();
+        k++;
+        if (k < steps) setTimeout(tick, (dur * 1000) / steps);
+        else res();
       };
       tick();
     }, delay * 1000);
