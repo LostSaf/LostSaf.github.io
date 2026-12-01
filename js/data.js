@@ -612,7 +612,7 @@ export const fashion = {
   productions: [
     { slug: 'perpendicular-dance', title: 'Perpendicular Dance', org: 'Personal', roles: ['Creative Director', 'Stylist', 'Logistics'],
       desc: 'A personal direction on fast burning love: two bodies, fleeting intimacy, traced in laser light and smoke. Concept, casting, set logistics and the full wardrobe sourced and styled by me.',
-      photos: shots('perpendicular-dance', 30) },
+      photos: shots('perpendicular-dance', 32) },
     { slug: 'china', title: 'China', org: 'MUSE Magazine, Cultural Edition', roles: ['Stylist', 'Creative Assistant'],
       desc: "Styling and creative support for the China chapter of MUSE's Cultural Edition, translating its dress traditions and visual codes into wardrobe and editorial images.",
       photos: shots('china', 19) },
