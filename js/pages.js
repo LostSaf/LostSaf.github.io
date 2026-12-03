@@ -261,7 +261,7 @@ export function projectHTML(p) {
   <div class="ptop" data-floor="${p.floor}">
     <a class="key" href="#/" data-back>&lt; Building</a>
     <span class="ptop__where"><i>${esc(floor.no)}</i>${esc(floor.name)}</span>
-    <span class="ptop__links">${p.live ? `<a class="key is-dark" href="${esc(p.live)}" target="_blank" rel="noopener">${esc(p.liveLabel || 'Visit the live site')}</a>` : ''}</span>
+    <span class="ptop__links">${p.live ? `<a class="key is-dark" href="${esc(p.live)}" target="_blank" rel="noopener">${esc(p.liveLabel || 'Visit the live site')}</a>` : ''}${p.download ? `<a class="key" href="${esc(p.download)}" download>${esc(p.downloadLabel || 'Download')}</a>` : ''}</span>
   </div>
   <header class="phero" data-floor="${p.floor}">
     <div class="phero__in">
