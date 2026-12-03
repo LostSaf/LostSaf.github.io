@@ -16,8 +16,14 @@ export const site = {
   where: 'Toronto / Kingston',
   now: 'Right now: building Tides of Qingdao on Roblox. Spear fish by day, cook the catch by night.',
   email: 'safowan123@gmail.com',
-  // the CV the Print CV buttons open (Ctrl + P still prints the site's own one page version)
+  // the CVs the Print CV buttons offer, one for each kind of role (Ctrl + P still prints the
+  // site's own one page version). Phone numbers are taken out before a PDF goes in media/cv.
   cv: 'media/cv/Safowan_Mostaque_Resume.pdf',
+  cvs: [
+    { label: 'Software engineer', file: 'media/cv/Safowan_Mostaque_Resume.pdf' },
+    { label: 'Game developer', file: 'media/cv/Safowan_Mostaque_Resume_Games.pdf' },
+    { label: 'Stylist and creative director', file: 'media/cv/Safowan_Mostaque_Resume_Fashion.pdf' },
+  ],
   links: [
     { label: 'LinkedIn', href: 'https://linkedin.com/in/safowanmostaque' },
     { label: 'GitHub', href: 'https://github.com/LostSaf' },

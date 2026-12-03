@@ -1525,3 +1525,24 @@ html.is-gothic .floor[data-floor="mailroom"] { --gt: var(--gt-mailroom); --gf: v
   background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .05) 0 3px, transparent 3px 48px), repeating-linear-gradient(rgba(255, 255, 255, .05) 0 3px, transparent 3px 48px), var(--slab);
 }
 .floor.is-bare .floor__bare { display: block; }
+
+/* Print CV: a menu with one CV for each kind of role */
+.cvpick { position: relative; display: inline-block; }
+.cvpick > summary { list-style: none; cursor: pointer; }
+.cvpick > summary::-webkit-details-marker { display: none; }
+.cvpick > summary:focus-visible { outline: 3px solid var(--neon); outline-offset: 3px; }
+.cvpick--key > summary .key { display: inline-block; }
+.cvpick[open] > summary .key { background: var(--sun); }
+.cvpick__menu {
+  position: absolute; z-index: 40; top: calc(100% + 8px); left: 0; display: grid; gap: 4px; padding: 6px; min-width: max-content; max-width: calc(100vw - 32px);
+  background: #24202c; border: 3px solid transparent; border-image: var(--px-frame) 12 / 12px / 0 stretch; background-clip: padding-box;
+  filter: drop-shadow(0 4px 0 rgba(0, 0, 0, .35));
+}
+.cvpick__item { display: block; padding: 7px 12px 5px; font: 400 18px/1 var(--f-sign); letter-spacing: .02em; color: #f8efe6; text-decoration: none; white-space: nowrap; }
+.cvpick__item:hover, .cvpick__item:focus-visible { background: var(--sun); color: var(--ink); outline: none; }
+.cvpick__item::before { content: "> "; color: #8f86b3; }
+.cvpick__item:hover::before, .cvpick__item:focus-visible::before { color: var(--ink); }
+.printer-wrap { position: relative; z-index: 4; }
+.cvpick--printer > summary { display: block; }
+.cvpick--printer .cvpick__menu { top: auto; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); }
+.cvpick--printer[open] .printer__paper { transform: translateY(-4px); }

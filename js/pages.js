@@ -62,7 +62,7 @@ function roof() {
         <div class="notice__links">
           <a class="key is-dark" href="mailto:${esc(site.email)}">Email me</a>
           ${site.links.map((l) => `<a class="key" href="${esc(l.href)}" target="_blank" rel="noopener">${esc(l.label)}</a>`).join('')}
-          <a class="key" href="${esc(site.cv)}" target="_blank" rel="noopener" data-cv>Print CV</a>
+          ${cvPick('<span class="key">Print CV</span>', 'cvpick--key', 'Print CV: pick a CV for the kind of role')}
         </div>
         <p class="notice__now">${esc(site.now)}</p>
       </div>
@@ -183,7 +183,7 @@ const ROOMS = {
       <a class="pobox" href="mailto:${esc(site.email)}"><small>EMAIL</small><b>${esc(site.email)}</b></a>
       ${site.links.map((l) => `<a class="pobox" href="${esc(l.href)}" target="_blank" rel="noopener"><small>${esc(l.label.toUpperCase())}</small><b>${esc(l.href.replace(/^https?:\/\//, '').replace(/^linkedin\.com\//, ''))}</b></a>`).join('')}
     </div>
-    <a class="printer" href="${esc(site.cv)}" target="_blank" rel="noopener" data-cv ${W} aria-label="Print CV: opens my CV as a PDF"><span class="printer__paper"></span><span class="printer__body">PRINT CV</span></a>
+    <div class="printer-wrap" ${W}>${cvPick('<span class="printer"><span class="printer__paper"></span><span class="printer__body">PRINT CV</span></span>', 'cvpick--printer', 'Print CV: pick a CV for the kind of role')}</div>
     <div class="shelf" ${W}><b>On the shelf</b>${archive.map((a) => `<a href="${esc(a.href)}" target="_blank" rel="noopener"><span>${esc(a.title)}</span><small>${esc(a.year)}. ${esc(a.text)}</small></a>`).join('')}</div>`,
 };
 
@@ -211,6 +211,13 @@ const DECOR = {
   mailroom: () => `${pendant(0.56)}
     <span class="slot prop"><button class="egg slot__plate" type="button" data-egg="letter" aria-label="A letter slot">LETTERS</button><a class="slot__letter" href="mailto:${esc(site.email)}" tabindex="-1">You found the back door.<b>Write to me</b></a></span>`,
 };
+
+// Print CV opens a small menu: one CV for each kind of role, each a PDF in a new tab
+function cvPick(face, cls, label) {
+  const list = site.cvs || [{ label: 'CV', file: site.cv }];
+  return `<details class="cvpick ${cls}"><summary aria-label="${esc(label)}">${face}</summary>
+    <span class="cvpick__menu">${list.map((c) => `<a class="cvpick__item" href="${esc(c.file)}" target="_blank" rel="noopener" data-cv>${esc(c.label)}</a>`).join('')}</span></details>`;
+}
 
 function floorHTML(f) {
   return `

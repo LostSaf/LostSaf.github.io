@@ -708,6 +708,8 @@ addEventListener('hashchange', () => {
 });
 
 document.addEventListener('click', (e) => {
+  // Print CV menus close when you click anywhere else, or pick one
+  document.querySelectorAll('details.cvpick[open]').forEach((d) => { if (!d.contains(e.target) || e.target.closest('[data-cv]')) d.open = false; });
   // the CV opens as a PDF in a new tab, to print or save
   const cv = e.target.closest('[data-cv]');
   if (cv) { sfx.blip(); return; }
