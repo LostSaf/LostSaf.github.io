@@ -417,7 +417,8 @@ projects.push(
     download: 'media/memebot/MemeBot.zip', downloadLabel: 'Download MemeBot (zip, 24 MB)',
     lede:
       'Webcam in, meme out. Three MediaPipe models run on every frame: your body in 3D, your face and its expressions, and your hands. Each meme says whether it is about the body, the face or the hands, so a smile never spoils a T-pose. Hit one and it appears beside you with its sound. The download has the code, the models and the index; the meme pictures are left out, since they are other people\'s photos, and each match shows a label card instead.',
-    media: [], demos: [],
+    media: [],
+    demos: [{ id: 'meme', title: 'Meme Mirror, on your camera', note: "MemeBot's matcher, ported line for line from the Python and checked against it on the same inputs, running MediaPipe's own pose, face and hand models in your browser over the app's index of 62 memes. Nothing you do on camera leaves this page. The meme pictures are left out, so a match shows the meme's name and plays its sound." }],
     built: [
       'Pose, face and hand landmarks on every frame: 33 body points in 3D, 478 face points with 52 expression scores, and 21 points per hand reduced to which fingers are out.',
       'Poses compared as 3D bone directions in a frame that turns with your body, so where you stand, how far you are from the camera and how long your arms are stop mattering. A mirrored second pass means you never have to pose left handed.',

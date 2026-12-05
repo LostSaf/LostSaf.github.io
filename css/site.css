@@ -1546,3 +1546,56 @@ html.is-gothic .floor[data-floor="mailroom"] { --gt: var(--gt-mailroom); --gf: v
 .cvpick--printer > summary { display: block; }
 .cvpick--printer .cvpick__menu { top: auto; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); }
 .cvpick--printer[open] .printer__paper { transform: translateY(-4px); }
+
+/* Meme Mirror, running in the browser (js/demos/meme.js) */
+.demo.meme { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(250px, 1fr); background: #120e1e; color: #f6f1ff; touch-action: auto; }
+.meme__cam { position: relative; background: #000; overflow: hidden; min-height: 0; }
+.meme__cam canvas { display: block; width: 100%; height: 100%; }
+.meme__gate {
+  position: absolute; inset: 0; display: grid; place-content: center; justify-items: center; gap: 14px; padding: 24px; text-align: center;
+  background: repeating-linear-gradient(90deg, rgba(255, 255, 255, .04) 0 3px, transparent 3px 48px), repeating-linear-gradient(rgba(255, 255, 255, .04) 0 3px, transparent 3px 48px), #1b1530;
+}
+.meme__gate b { font: 400 34px/1 var(--f-sign); color: #ffcf3f; }
+.meme__gate span { max-width: 36ch; font-size: 15px; line-height: 1.5; color: #cfc4e6; }
+.meme__gate small { font: 400 16px/1 var(--f-sign); color: #8f86b3; }
+.meme__go, .meme__btn {
+  font: 400 18px/1 var(--f-sign); color: var(--ink); background: #f8efe6; cursor: pointer; padding: 8px 12px 6px;
+  border: 3px solid transparent; border-image: var(--px-frame-sm) 6 / 6px / 0 stretch; background-clip: padding-box;
+}
+.meme__go { background: var(--sun); font-size: 22px; padding: 11px 18px 8px; filter: drop-shadow(0 3px 0 #000); }
+.meme__go:hover, .meme__btn:hover:not([disabled]) { background: #fff3b0; }
+.meme__btn[disabled] { opacity: .45; cursor: default; }
+.meme__btn[aria-pressed="false"] { background: #8f86b3; }
+.meme__side { display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 12px; padding: 14px; min-height: 0; overflow: auto; border-left: 4px solid var(--ink); background: #1b1530; }
+.meme__card {
+  min-height: 160px; display: grid; align-content: center; justify-items: start; gap: 8px; padding: 16px; background: #0e0a1a;
+  border: 3px solid transparent; border-image: var(--px-frame) 12 / 12px / 0 stretch; background-clip: padding-box;
+}
+.meme__card b { font: 400 32px/1.02 var(--f-sign); color: #ffcf3f; overflow-wrap: anywhere; }
+.meme__card small { font-size: 13px; line-height: 1.4; color: #8f86b3; }
+.meme__card.is-none b { color: #8f86b3; }
+.meme__card.is-calib b { color: #7fe0ff; }
+.meme__card.is-match { animation: memepop .3s steps(3); }
+@keyframes memepop { 0% { transform: scale(.92); } 60% { transform: scale(1.04); } }
+.meme__chips { display: flex; gap: 5px; }
+.meme__chips span { padding: 3px 7px 1px; font: 400 14px/1 var(--f-sign); background: #3df07a; color: #0e0a1a; }
+.meme__near { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; align-content: start; }
+.meme__near li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 3px 8px; font: 400 16px/1.05 var(--f-sign); color: #cfc4e6; }
+.meme__near span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.meme__near em { font-style: normal; color: #8f86b3; }
+.meme__near i { grid-column: 1 / -1; height: 6px; background: #2a2142; position: relative; }
+.meme__near i::after { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: var(--w); background: var(--c); }
+.meme__bar { display: flex; flex-wrap: wrap; gap: 6px; }
+.meme__hud { font: 400 14px/1 var(--f-sign); color: #8f86b3; white-space: pre; }
+.meme__list { position: absolute; top: 0; bottom: 0; right: 0; width: min(100%, 440px); overflow: auto; padding: 16px; background: #0e0a1a; z-index: 3; border-left: 4px solid var(--ink); }
+.meme__list[hidden] { display: none; }
+.meme__close { float: right; }
+.meme__lead { margin: 4px 0 6px; font-size: 14px; line-height: 1.45; color: #cfc4e6; }
+.meme__list h4 { margin: 14px 0 6px; font: 400 21px/1 var(--f-sign); color: #ffcf3f; font-weight: 400; }
+.meme__list p { margin: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+.meme__list p span { padding: 5px 8px 3px; font: 400 15px/1 var(--f-sign); background: #2a2142; color: #f6f1ff; }
+@media (max-width: 760px) {
+  .demo.meme { grid-template-columns: 1fr; grid-template-rows: auto auto; height: auto; }
+  .meme__cam { aspect-ratio: 4 / 3; }
+  .meme__side { border-left: 0; border-top: 4px solid var(--ink); }
+}
